@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+.vercel/
+download/IRL-source-code.zip
+.DS_Store
+Thumbs.db

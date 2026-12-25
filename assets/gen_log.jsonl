@@ -1,0 +1,43 @@
+{"theme":"water","variant":"mobile","status":"error","attempt":1,"msg":"written file is not a valid PNG","at":"2026-12-21T03:11:14.592Z"}
+{"theme":"water","variant":"desktop","status":"error","attempt":1,"msg":"written file is not a valid PNG","at":"2026-12-21T03:11:28.119Z"}
+{"theme":"water","variant":"mobile","status":"error","attempt":2,"msg":"written file is not a valid PNG","at":"2026-12-21T03:12:27.295Z"}
+{"theme":"water","variant":"desktop","status":"error","attempt":2,"msg":"written file is not a valid PNG","at":"2026-12-21T03:12:41.625Z"}
+{"theme":"water","variant":"mobile","status":"error","attempt":3,"msg":"written file is not a valid PNG","at":"2026-12-21T03:13:41.754Z"}
+{"theme":"water","variant":"desktop","status":"error","attempt":3,"msg":"written file is not a valid PNG","at":"2026-12-21T03:13:59.400Z"}
+{"theme":"water","variant":"mobile","status":"error","attempt":4,"msg":"written file is not a valid PNG","at":"2026-12-21T03:15:05.405Z"}
+{"theme":"default","variant":"desktop","status":"error","attempt":1,"msg":"API request failed with status 429: {\"error\":\"Too many requests, please try again later\"}","at":"2026-12-21T03:15:26.453Z"}
+{"theme":"default","variant":"mobile","status":"ok","bytes":390185,"seconds":70,"attempt":1,"at":"2026-12-21T03:16:36.456Z"}
+{"theme":"environment","variant":"desktop","status":"ok","bytes":340770,"seconds":72,"attempt":1,"at":"2026-12-21T03:16:38.247Z"}
+{"theme":"default","variant":"desktop","status":"ok","bytes":249190,"seconds":74,"attempt":2,"at":"2026-12-21T03:16:44.536Z"}
+{"theme":"environment","variant":"mobile","status":"ok","bytes":450232,"seconds":65,"attempt":1,"at":"2026-12-21T03:17:41.850Z"}
+{"theme":"air-pollution","variant":"desktop","status":"ok","bytes":409428,"seconds":71,"attempt":1,"at":"2026-12-21T03:17:49.440Z"}
+{"theme":"air-pollution","variant":"mobile","status":"ok","bytes":368012,"seconds":104,"attempt":1,"at":"2026-12-21T03:18:28.557Z"}
+{"theme":"agriculture","variant":"desktop","status":"ok","bytes":431080,"seconds":68,"attempt":1,"at":"2026-12-21T03:18:49.461Z"}
+{"theme":"agriculture","variant":"mobile","status":"ok","bytes":443509,"seconds":68,"attempt":1,"at":"2026-12-21T03:18:57.114Z"}
+{"theme":"wildlife","variant":"desktop","status":"ok","bytes":274135,"seconds":65,"attempt":1,"at":"2026-12-21T03:19:33.805Z"}
+{"theme":"wildlife","variant":"mobile","status":"ok","bytes":248802,"seconds":68,"attempt":1,"at":"2026-12-21T03:19:57.531Z"}
+{"theme":"energy","variant":"desktop","status":"ok","bytes":299634,"seconds":70,"attempt":1,"at":"2026-12-21T03:20:07.255Z"}
+{"theme":"energy","variant":"mobile","status":"ok","bytes":229879,"seconds":69,"attempt":1,"at":"2026-12-21T03:20:42.632Z"}
+{"theme":"transportation","variant":"desktop","status":"ok","bytes":282548,"seconds":70,"attempt":1,"at":"2026-12-21T03:21:07.101Z"}
+{"theme":"transportation","variant":"mobile","status":"ok","bytes":305411,"seconds":82,"attempt":1,"at":"2026-12-21T03:21:29.467Z"}
+{"theme":"climate-change","variant":"desktop","status":"ok","bytes":384076,"seconds":68,"attempt":1,"at":"2026-12-21T03:21:50.963Z"}
+{"theme":"climate-change","variant":"mobile","status":"ok","bytes":393578,"seconds":69,"attempt":1,"at":"2026-12-21T03:22:16.511Z"}
+{"theme":"waste-management","variant":"desktop","status":"ok","bytes":302380,"seconds":65,"attempt":1,"at":"2026-12-21T03:22:34.258Z"}
+{"theme":"waste-management","variant":"mobile","status":"ok","bytes":201745,"seconds":69,"attempt":1,"at":"2026-12-21T03:22:59.851Z"}
+{"theme":"healthcare","variant":"desktop","status":"ok","bytes":126471,"seconds":76,"attempt":1,"at":"2026-12-21T03:23:32.100Z"}
+{"theme":"healthcare","variant":"mobile","status":"ok","bytes":141055,"seconds":67,"attempt":1,"at":"2026-12-21T03:23:41.308Z"}
+{"theme":"education","variant":"desktop","status":"ok","bytes":201555,"seconds":71,"attempt":1,"at":"2026-12-21T03:24:10.471Z"}
+{"theme":"education","variant":"mobile","status":"ok","bytes":168874,"seconds":66,"attempt":1,"at":"2026-12-21T03:24:38.413Z"}
+{"theme":"rural-development","variant":"desktop","status":"ok","bytes":324366,"seconds":78,"attempt":1,"at":"2026-12-21T03:24:59.124Z"}
+{"theme":"rural-development","variant":"mobile","status":"ok","bytes":347296,"seconds":67,"attempt":1,"at":"2026-12-21T03:25:17.283Z"}
+{"theme":"smart-cities","variant":"desktop","status":"ok","bytes":332195,"seconds":69,"attempt":1,"at":"2026-12-21T03:25:47.010Z"}
+{"theme":"smart-cities","variant":"mobile","status":"ok","bytes":265389,"seconds":81,"attempt":1,"at":"2026-12-21T03:26:19.883Z"}
+{"theme":"food-security","variant":"desktop","status":"ok","bytes":380395,"seconds":71,"attempt":1,"at":"2026-12-21T03:26:28.288Z"}
+{"theme":"food-security","variant":"mobile","status":"ok","bytes":451515,"seconds":67,"attempt":1,"at":"2026-12-21T03:26:53.797Z"}
+{"theme":"public-safety","variant":"desktop","status":"ok","bytes":310613,"seconds":71,"attempt":1,"at":"2026-12-21T03:27:30.489Z"}
+{"theme":"public-safety","variant":"mobile","status":"ok","bytes":272683,"seconds":89,"attempt":1,"at":"2026-12-21T03:27:57.529Z"}
+{"theme":"other","variant":"desktop","status":"ok","bytes":194893,"seconds":65,"attempt":1,"at":"2026-12-21T03:27:59.115Z"}
+{"theme":"other","variant":"mobile","status":"ok","bytes":156847,"seconds":86,"attempt":1,"at":"2026-12-21T03:28:56.422Z"}
+{"theme":"default","variant":"mobile","status":"ok","bytes":301169,"seconds":72,"attempt":1,"at":"2026-12-21T03:35:56.612Z"}
+{"theme":"coastal","variant":"desktop","status":"ok","bytes":391761,"seconds":64,"attempt":1,"at":"2026-12-21T03:52:22.134Z"}
+{"theme":"coastal","variant":"mobile","status":"ok","bytes":375591,"seconds":69,"attempt":1,"at":"2026-12-21T03:52:26.413Z"}

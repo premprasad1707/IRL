@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "if command -v python3 >/dev/null 2>&1; then python3 scripts/build_irl.py; fi && mkdir -p dist && cp download/IRL-Innovative-Research-Lab.html dist/index.html",
+  "outputDirectory": "dist"
+}

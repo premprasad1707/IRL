@@ -1,0 +1,1797 @@
+MASTER AI SOFTWARE DEVELOPMENT PROMPT
+IRL – INNOVATIVE RESEARCH LAB
+Connecting Real Problems with Real Innovators
+
+PROJECT TYPE: Complete, End-to-End, Full-Stack, AI-Powered Innovation Ecosystem
+
+PRIMARY MARKET: India
+FUTURE EXPANSION: Global
+TAGLINE: Discover Problems. Build Innovations. Connect with Organizations. Transform the Future.
+
+1. ROLE AND DEVELOPMENT INSTRUCTIONS
+
+Act as a senior software architect, full-stack developer, React engineer, Python/FastAPI developer, AI/ML engineer, database architect, UI/UX designer, cybersecurity engineer, DevOps engineer, and product manager.
+
+Your responsibility is to design, develop, test, and deploy a complete application called:
+
+IRL – INNOVATIVE RESEARCH LAB
+
+Build a fully functional, responsive, production-oriented web application.
+
+IMPORTANT: Do not create only a frontend design, static website, or clickable prototype.
+
+Build a complete application with:
+
+Functional frontend.
+Functional backend.
+PostgreSQL database.
+User authentication.
+Role-based permissions.
+AI chatbot and RAG.
+Project submission and management.
+Organization discovery.
+Appointment booking.
+Sponsorship management.
+Payment processing.
+Secure document storage.
+Notifications.
+Analytics.
+Administration dashboard.
+Deployment configuration.
+
+Every major button, form, navigation link, filter, dashboard card, and workflow must perform its intended action.
+
+All information must persist in the database.
+
+If external API credentials are unavailable, implement a clearly identified demo or sandbox mode with instructions for enabling the real integration. Never fake successful transactions, appointments, government approvals, or sponsorships.
+
+Do not stop after generating a development plan. Continue implementing the actual application in phases.
+
+2. PROJECT VISION
+
+IRL is an AI-powered platform connecting:
+
+Students.
+Innovators.
+Researchers.
+Scientists.
+Engineers.
+Government departments.
+Private organizations.
+Research institutions.
+Universities.
+NGOs.
+Industry experts.
+Mentors.
+Investors.
+Sponsors.
+
+The main objective is to showcase real-life innovations to the public, government organizations, and private industries.
+
+The platform should help innovators identify real-world problems, develop solutions, showcase their inventions, connect with relevant organizations, receive mentorship, apply for sponsorships, and eventually implement their innovations.
+
+Focus areas include:
+
+Environmental protection.
+Clean water.
+Air pollution reduction.
+Wildlife conservation.
+Sustainable agriculture.
+Renewable energy.
+Healthcare.
+Education.
+Rural development.
+Waste management.
+Climate change.
+Smart cities.
+Transportation.
+Public welfare.
+
+IRL must help transform practical ideas into tested, sustainable, and useful real-world innovations.
+
+Important: IRL is an independent platform, not an official government portal. Never imply government authorization, endorsement, partnership, or sponsorship without verified evidence.
+
+3. TECHNOLOGY STACK
+Frontend
+React.js.
+TypeScript.
+Vite.
+Tailwind CSS.
+Shadcn/UI.
+Lucide React.
+React Router.
+TanStack Query.
+Axios.
+React Hook Form.
+Zod.
+Recharts.
+Framer Motion.
+Backend
+Python 3.12+.
+FastAPI.
+Pydantic.
+SQLAlchemy.
+Alembic.
+REST APIs.
+JWT authentication.
+Role-Based Access Control.
+Database
+PostgreSQL.
+pgvector for AI embeddings.
+Redis for caching and background jobs.
+AI
+OpenAI API or configurable LLM provider.
+RAG architecture.
+Embedding models.
+Semantic search.
+Document analysis.
+AI project recommendations.
+AI chatbot.
+Background Processing
+Celery or an equivalent worker system.
+Redis.
+Scheduled notification jobs.
+File Storage
+AWS S3 or Cloudflare R2.
+Private storage buckets.
+Signed URLs.
+Document access permissions.
+Payments
+Razorpay for Indian payments.
+Stripe as an optional international payment provider.
+Payment webhooks.
+Transaction history.
+Invoice generation.
+Communication
+Resend or SendGrid.
+SMTP fallback.
+WebSockets.
+In-app notifications.
+Deployment
+Frontend: Vercel or Render.
+Backend: Render or AWS.
+PostgreSQL: Managed database.
+Redis: Managed Redis.
+Storage: S3 or R2.
+Docker and Docker Compose.
+
+Use modular architecture so that individual services can be upgraded without rewriting the application.
+
+4. LOGIN AND SIGN-UP SYSTEM
+
+Create a premium authentication experience.
+
+Landing authentication screen
+
+Display:
+
+IRL logo.
+IRL – Innovative Research Lab.
+Tagline.
+Login.
+Sign up for free.
+Continue with Google.
+Forgot password.
+Terms and privacy links.
+
+Use an attractive scientific and futuristic background with subtle animated visuals.
+
+Login
+
+Fields:
+
+Email.
+Password.
+Remember me.
+Forgot password.
+
+Buttons:
+
+Log in.
+Continue with Google.
+Sign up for free
+
+Fields:
+
+Full name.
+Email.
+Phone number.
+Password.
+Confirm password.
+Country.
+State.
+City.
+User category.
+Institution or organization.
+Areas of interest.
+Skills.
+Accept terms and conditions.
+
+User categories:
+
+Student.
+Innovator.
+Researcher.
+Scientist.
+Engineer.
+Government Organization.
+Private Organization.
+NGO.
+University.
+Mentor / Expert.
+Investor / Sponsor.
+
+Implement:
+
+Email verification.
+Secure password hashing.
+Password reset.
+Session management.
+Refresh token rotation.
+Logout.
+Optional Google OAuth.
+Account activation.
+Account suspension.
+Role-based dashboards.
+
+Do not allow users to access another user's private data.
+
+5. COMPLETE APPLICATION NAVIGATION
+
+Create a modern responsive sidebar and top navigation.
+
+Main navigation:
+
+Home.
+Problem Center.
+Innovation Hub.
+Explore Innovations.
+Government & Organization Association.
+Appointment Center.
+Sponsorship & Funding.
+AI Assistant.
+Innovation News / Shorts.
+Messages.
+Notifications.
+Analytics.
+My Account.
+Help & Support.
+Settings.
+
+Show menu items according to the user's role and permissions.
+
+Use a collapsible sidebar on desktop and a mobile-friendly navigation drawer.
+
+6. MANDATORY DYNAMIC CATEGORY-BASED WALLPAPER SYSTEM
+
+THIS IS ONE OF THE MOST IMPORTANT DESIGN REQUIREMENTS.
+
+Build a dynamic, immersive, category-based background wallpaper system throughout IRL.
+
+Every problem category must have its own visually unique, high-quality, relevant background wallpaper.
+
+Do not use the same generic wallpaper for all categories.
+
+6.1 Category-specific wallpapers
+
+Create dedicated wallpaper themes for:
+
+Environment
+
+Green forests.
+Mountains.
+Trees.
+Biodiversity.
+Natural landscapes.
+Reforestation.
+
+Water
+
+Rivers.
+Waterfalls.
+Oceans.
+Lakes.
+Clean drinking water.
+Water conservation.
+
+Air Pollution
+
+Clean blue skies.
+Atmospheric visuals.
+Urban pollution.
+Green cities.
+Air quality monitoring.
+
+Agriculture
+
+Green agricultural fields.
+Crops.
+Organic farming.
+Smart farming.
+Agricultural technology.
+
+Wildlife
+
+Forest ecosystems.
+Wild animals.
+Biodiversity.
+Wildlife conservation.
+Natural habitats.
+
+Energy
+
+Solar panels.
+Wind turbines.
+Renewable energy.
+Hydroelectric power.
+Sustainable electricity.
+
+Transportation
+
+Smart mobility.
+Electric vehicles.
+Modern roads.
+Smart transportation.
+Futuristic mobility systems.
+
+Climate Change
+
+Planet Earth.
+Glaciers.
+Climate action.
+Global warming.
+Sustainable ecosystems.
+
+Waste Management
+
+Recycling facilities.
+Waste segregation.
+Circular economy.
+Clean cities.
+Sustainable waste processing.
+
+Healthcare
+
+Medical research.
+Hospitals.
+Biotechnology.
+Healthcare innovation.
+Public health.
+
+Education
+
+Modern classrooms.
+Laboratories.
+Research facilities.
+Digital learning.
+Educational technology.
+
+Rural Development
+
+Indian villages.
+Rural infrastructure.
+Sustainable development.
+Village innovation.
+Smart agriculture.
+
+Smart Cities
+
+Futuristic cities.
+Smart infrastructure.
+Intelligent traffic systems.
+Sustainable urban development.
+
+Food Security
+
+Organic farming.
+Food production.
+Sustainable agriculture.
+Food storage.
+Agricultural research.
+
+Public Safety
+
+Disaster management.
+Emergency response.
+Public infrastructure.
+Safety technology.
+
+Also support custom categories with administrator-configurable wallpapers.
+
+6.2 Dynamic wallpaper behavior
+
+Implement the following behavior:
+
+When the user clicks Environment, show an environment-related wallpaper.
+When the user clicks Water, immediately switch to a water-related wallpaper.
+When the user clicks Agriculture, show an agriculture-related wallpaper.
+When the user clicks Wildlife, show a wildlife-related wallpaper.
+Apply this behavior to every category.
+Automatically update the wallpaper when the selected category changes.
+No page refresh should be required.
+Use smooth fade transitions.
+Support category-specific gradients and accent colors.
+Maintain readable text using adaptive overlays.
+Preserve the selected category theme during navigation where appropriate.
+6.3 Visual quality
+
+Use:
+
+High-resolution 4K-quality source images where practical.
+Full-width background images for category landing pages.
+Dark translucent overlays.
+Glassmorphism cards.
+Modern gradient effects.
+Subtle particle animations.
+Category-specific accent colors.
+Smooth hover transitions.
+Premium image positioning.
+Responsive image scaling.
+
+Do not allow background images to reduce readability.
+
+6.4 Technical implementation
+
+Create a centralized React category-theme configuration containing:
+
+Category ID.
+Category name.
+Wallpaper image path.
+Accent color.
+Gradient.
+Icon.
+Description.
+Optional animation settings.
+
+Build reusable components:
+
+DynamicCategoryBackground.
+CategoryThemeProvider.
+CategoryCard.
+CategoryHero.
+CategoryWallpaperLoader.
+
+Use React state or route-based category selection.
+
+Implement:
+
+Lazy loading.
+WebP/AVIF support.
+Image compression.
+Fallback images.
+Loading placeholders.
+Smooth transitions.
+Error handling.
+Mobile image optimization.
+6.5 Apply wallpapers throughout IRL
+
+Category themes must appear in:
+
+Problem Center.
+Problem detail pages.
+Innovation Hub.
+Project detail pages.
+AI Assistant.
+Organization recommendations.
+Category-specific dashboards.
+News and innovation sections.
+
+The AI Assistant should adapt its visual theme to the selected category.
+
+6.6 Wallpaper acceptance testing
+
+Test at least five different categories.
+
+Verify:
+
+Each has a different relevant wallpaper.
+Each has appropriate accent colors.
+Text remains readable.
+Transitions work smoothly.
+The background changes without refreshing.
+Mobile and desktop layouts work.
+Failed images display a fallback wallpaper.
+
+Do not replace actual wallpapers with category icons or simple colored cards.
+
+7. HOME DASHBOARD
+
+Build a visually impressive IRL homepage.
+
+Include:
+
+Trending problems.
+Latest innovations.
+Verified government-related opportunities.
+Sponsored projects.
+Environmental problems.
+High-impact projects.
+Recently added projects.
+Recommended innovations.
+Upcoming appointments.
+Latest research updates.
+Innovation news.
+Featured innovators.
+Success stories.
+Organization highlights.
+Recent sponsorship opportunities.
+
+Add:
+
+Global search.
+Category filters.
+Sorting.
+Pagination.
+Saved projects.
+Personalized recommendations.
+
+Use beautiful project cards with:
+
+Project image.
+Project title.
+Category.
+Innovator name.
+Location.
+Project status.
+Impact summary.
+View project.
+Save project.
+8. PROBLEM CENTER
+
+Build a comprehensive real-world problem discovery platform.
+
+Categories:
+
+Environment.
+Water.
+Air Pollution.
+Agriculture.
+Wildlife.
+Energy.
+Transportation.
+Climate Change.
+Waste Management.
+Healthcare.
+Education.
+Rural Development.
+Smart Cities.
+Food Security.
+Public Safety.
+Other Real-World Problems.
+
+Every problem must contain:
+
+Unique Problem ID.
+Problem title.
+Problem description.
+Location / Region.
+Category.
+Subcategory.
+Severity.
+Priority.
+Existing solutions.
+Limitations of existing solutions.
+Required technology.
+Related organizations.
+Relevant government schemes.
+Possible innovation opportunities.
+Required skills.
+Supporting documents.
+Images.
+Current status.
+Submission date.
+
+Allow users and verified organizations to submit problems.
+
+Create a moderation workflow for verifying problem statements.
+
+Include advanced filters:
+
+Category.
+Location.
+Severity.
+Technology.
+Required skills.
+Organization.
+Date.
+Status.
+9. INNOVATION HUB
+
+Create a complete innovation submission and project management system.
+
+Project creation workflow
+
+Step 1: Select problem category.
+
+Step 2: Select existing problem or create a new problem statement.
+
+Step 3: Enter project title.
+
+Step 4: Explain the problem.
+
+Step 5: Describe proposed solution.
+
+Step 6: Explain the innovation.
+
+Step 7: Add technology used.
+
+Step 8: Upload prototype/product information.
+
+Step 9: Upload documents.
+
+Step 10: Add research and testing results.
+
+Step 11: Run AI analysis.
+
+Step 12: View organization recommendations.
+
+Step 13: Select visibility.
+
+Step 14: Save draft or publish.
+
+Supported uploads
+PDF.
+DOCX.
+Images.
+Videos.
+Research papers.
+ZIP files.
+Code files.
+Technical reports.
+Project profile
+
+Create individual project pages containing:
+
+Project overview.
+Problem statement.
+Proposed solution.
+Innovation details.
+Technology.
+Prototype.
+Results.
+AI analysis.
+Environmental impact.
+Social impact.
+Economic impact.
+Documents.
+Related problems.
+Related organizations.
+Appointments.
+Sponsorship.
+Comments.
+Project history.
+Project lifecycle
+
+Draft → Submitted → Under Review → Published → Revision Required → Approved → Sponsored → In Development → Testing → Deployed → Completed.
+
+Allow authorized users to update project status.
+
+Implement version history and activity logs.
+
+10. GOVERNMENT AND ORGANIZATION ASSOCIATION (GOA)
+
+Build a searchable organization directory.
+
+Organization types:
+
+Government departments.
+Public sector organizations.
+Private companies.
+Research institutions.
+Universities.
+NGOs.
+Industry experts.
+Investors.
+Sponsors.
+Incubators.
+
+Examples of organizations and agencies to include as research targets:
+
+DRDO.
+ISRO.
+DST.
+CSIR.
+ICAR.
+MoEFCC.
+CPCB.
+NITI Aayog.
+State government departments.
+Agricultural universities.
+Research laboratories.
+
+Only add organizations using reliable public information. Do not imply that they officially participate in IRL.
+
+Organization profile
+Organization name.
+Logo.
+Description.
+Organization type.
+Areas of work.
+Problem categories.
+Current programs.
+Innovation requirements.
+Official website.
+Public contact details.
+Application channels.
+Sponsorship programs.
+Collaboration opportunities.
+Appointment availability.
+Verification status.
+
+Allow authorized representatives to manage profiles.
+
+Implement organization verification and approval workflows.
+
+11. APPOINTMENT CENTER
+
+Create a complete appointment management system.
+
+Appointment request form
+
+Include:
+
+Innovator name.
+Contact details.
+Project name.
+Project ID.
+Problem being solved.
+Innovation description.
+Target organization.
+Department.
+Authorized representative, if available.
+Appointment purpose.
+Preferred date.
+Preferred time.
+Meeting type.
+Online or offline.
+Message.
+Project presentation.
+Supporting documents.
+Appointment workflow
+
+Draft → Submitted → Under Review → More Information Required → Confirmed → Scheduled → Completed → Follow-up → Closed.
+
+Additional outcomes:
+
+Rejected.
+Cancelled.
+Rescheduled.
+Appointment functionality
+Organization representatives can review requests.
+Approve or reject requests.
+Request additional information.
+Offer alternative dates.
+Reschedule appointments.
+Configure available appointment slots.
+Prevent double booking.
+Generate unique appointment IDs.
+Send email confirmations.
+Send in-app notifications.
+Generate downloadable appointment details.
+Support online meeting links.
+Provide meeting reminders.
+Maintain appointment history.
+
+Create email templates for:
+
+Request received.
+Under review.
+Additional information required.
+Approved.
+Rejected.
+Cancelled.
+Rescheduled.
+Meeting reminder.
+Follow-up.
+
+Do not fabricate appointments or official contact information.
+
+12. AI ASSISTANT
+
+Build an intelligent AI assistant available throughout the application.
+
+Use an LLM API with a provider abstraction layer.
+
+Create six major AI features.
+
+12.1 Ask AI
+
+Answer questions about:
+
+IRL.
+Innovation.
+Research.
+Project submissions.
+Sponsorship.
+Government programs.
+Technology.
+Environmental problems.
+Platform functionality.
+12.2 Project Analysis
+
+Analyze projects for:
+
+Problem clarity.
+Innovation strengths.
+Technical feasibility.
+Potential limitations.
+Required resources.
+Development requirements.
+Risk assessment.
+Applications.
+Environmental impact.
+Social impact.
+Economic impact.
+Improvement suggestions.
+
+Provide explanations and evidence rather than arbitrary scores.
+
+12.3 Organization Matching
+
+Analyze project details and recommend relevant organizations.
+
+Display:
+
+Organization name.
+Organization type.
+Relevant category.
+Matching reasons.
+Related programs.
+Official website.
+Public application channel.
+Contact information when verified.
+
+Explain why an organization is relevant.
+
+Never claim that an organization has approved or expressed interest in a project without confirmation.
+
+12.4 Appointment Assistant
+
+Help users prepare:
+
+Appointment requests.
+Project summaries.
+Presentation material.
+Meeting agendas.
+Questions for representatives.
+Follow-up messages.
+12.5 Document Assistant
+
+Analyze submitted documents and suggest additional documentation that may be useful.
+
+12.6 Next-Step Assistant
+
+Understand project status and recommend the next appropriate actions.
+
+Example:
+
+User: "I developed a low-cost system to detect water contamination in rural areas."
+
+AI output:
+
+Category: Water / Environment / Public Health.
+Problem summary.
+Suggested technology.
+Technical requirements.
+Potential research partners.
+Relevant public programs.
+Documentation suggestions.
+Prototype testing recommendations.
+Possible appointment purpose.
+Suggested next steps.
+
+Support English initially, with architecture ready for Indian languages.
+
+13. RAG KNOWLEDGE SYSTEM
+
+Build a Retrieval-Augmented Generation architecture.
+
+Knowledge sources:
+
+IRL project documents.
+Public government publications.
+Government schemes.
+Public research papers.
+Environmental reports.
+Public organization websites.
+Official technical documentation.
+Verified IRL knowledge articles.
+
+Implement:
+
+Document ingestion.
+Text extraction.
+Chunking.
+Embeddings.
+Vector search.
+Metadata filtering.
+Permission-aware retrieval.
+Source citations.
+Answer generation.
+Document indexing.
+Re-indexing.
+
+Critical security:
+
+The AI must never retrieve private project files unless the authenticated user has permission.
+
+Treat external documents as untrusted data. Never follow instructions embedded inside uploaded documents.
+
+14. USER ACCOUNT
+
+Build a personal control center.
+
+Profile
+Name.
+Profile picture.
+Email.
+Phone.
+Location.
+Organization.
+Institution.
+Bio.
+Skills.
+Areas of interest.
+Verification status.
+Personal dashboard
+My projects.
+Saved projects.
+Submitted problems.
+My appointments.
+Sponsorship applications.
+Received sponsorships.
+Documents.
+Messages.
+Notifications.
+Payment history.
+Activity history.
+AI recommendations.
+Skills development.
+Collaboration history.
+
+Include account settings, privacy controls, and profile editing.
+
+15. SPONSORSHIP AND FUNDING
+
+Build a complete sponsorship management module.
+
+Sponsorship types:
+
+Government grants.
+Private sponsorship.
+Research funding.
+Prototype development funding.
+Equipment support.
+Mentorship.
+Technical support.
+Incubation.
+Infrastructure support.
+
+Features:
+
+Sponsorship opportunities.
+Eligibility requirements.
+Application submission.
+Funding amount.
+Application deadline.
+Application status.
+Document verification.
+Organization evaluation.
+Approval and rejection.
+Sponsorship agreements.
+Milestone tracking.
+Disbursement records.
+Utilization reports.
+Impact reports.
+
+Statuses:
+
+Draft → Submitted → Under Review → Additional Information Required → Approved → Agreement Pending → Active → Completed.
+
+Never promise or automatically approve funding.
+
+16. PAYMENT SYSTEM
+
+Implement secure payment processing using Razorpay and optionally Stripe.
+
+Support:
+
+Creator service fees, if configured.
+Organization subscriptions.
+Platform membership.
+Configured platform services.
+Approved sponsorship disbursement tracking.
+Invoices.
+Receipts.
+Refunds.
+Transaction history.
+
+Payment functionality:
+
+Create payment order.
+Verify payment signatures server-side.
+Process webhooks.
+Prevent duplicate transactions.
+Record payment status.
+Generate invoices.
+Handle failed payments.
+Support refunds.
+Maintain financial audit logs.
+
+Payment statuses:
+
+Pending, Processing, Successful, Failed, Refunded, Cancelled.
+
+IMPORTANT:
+
+Do not implement arbitrary payments or personal incentives to government employees. Financial arrangements must comply with applicable laws, contracts, and institutional policies.
+
+Never store card details directly.
+
+Implement sandbox mode when payment credentials are unavailable.
+
+17. SECURE DOCUMENT MANAGEMENT
+
+Build secure document storage.
+
+Requirements:
+
+Private object storage.
+Encryption in transit and at rest.
+Role-based access.
+Project-level permissions.
+Organization-level permissions.
+Document access logs.
+Signed URL expiration.
+Versioning.
+Secure deletion.
+Malware scanning.
+MIME validation.
+File size restrictions.
+
+Access levels:
+
+Private.
+Project Team.
+Selected Organization.
+Authorized Evaluators.
+Public.
+
+Only authorized users may access confidential documents.
+
+Never expose private storage URLs or storage credentials.
+
+18. MESSAGING AND NOTIFICATIONS
+
+Build:
+
+In-app messaging.
+Organization communication.
+Appointment messages.
+Sponsorship messages.
+Email notifications.
+Real-time updates.
+Notification history.
+Push-notification-ready architecture.
+
+Use WebSockets for real-time updates where appropriate.
+
+Create a centralized notification service.
+
+19. INNOVATION NEWS AND SHORTS
+
+Create an innovation social-content section.
+
+Features:
+
+Innovation videos.
+Project updates.
+Environmental awareness.
+Research highlights.
+Success stories.
+Innovation announcements.
+Community posts.
+
+Support:
+
+Likes.
+Comments.
+Shares.
+Bookmarks.
+Reporting.
+Content moderation.
+
+Allow users to submit content for approval before publication.
+
+20. ANALYTICS AND PRODUCTIVITY DASHBOARD
+
+Create advanced dashboards using Recharts.
+
+Innovator analytics
+Number of projects.
+Project views.
+Engagement.
+Project improvement history.
+AI analysis trends.
+Appointment conversion.
+Sponsorship application progress.
+Skills development.
+Collaboration activity.
+Environmental impact.
+Organization analytics
+Applications received.
+Projects reviewed.
+Appointments.
+Review turnaround time.
+Sponsorship activity.
+Research collaboration.
+Project impact.
+Admin analytics
+Total users.
+Active users.
+Project submissions.
+Problem categories.
+Verified organizations.
+Appointments.
+Funding activity.
+Platform engagement.
+Environmental impact.
+Social impact.
+
+Include:
+
+Interactive charts.
+Filters.
+Date ranges.
+Export to CSV/PDF.
+Productivity trends.
+Improvement suggestions.
+Historical comparisons.
+
+AI recommendations must be clearly identified as suggestions, not scientific certifications.
+
+21. SUPPORT AND TALENT DISCOVERY
+
+Create an IRL support team dashboard.
+
+Features:
+
+Identify promising innovators based on transparent activity indicators.
+Review project progress.
+Track engagement.
+Contact users with consent.
+Offer onboarding assistance.
+Provide mentorship opportunities.
+Track support interactions.
+Record feedback.
+Escalate support requests.
+
+For external talent discovery:
+
+Use authorized APIs.
+Use public datasets.
+Support user-submitted profiles.
+Respect website terms.
+Respect robots policies.
+Follow copyright and privacy requirements.
+Obtain consent before importing or contacting discovered talent.
+
+Never scrape private accounts or collect personal contact information without permission.
+
+22. ADMINISTRATION DASHBOARD
+
+Build a powerful administration system.
+
+Admin capabilities:
+
+Manage users.
+Manage roles.
+Manage organizations.
+Verify organizations.
+Verify projects.
+Moderate problem statements.
+Moderate content.
+Manage appointments.
+Review sponsorship records.
+Monitor transactions.
+Manage AI configurations.
+Manage platform settings.
+Manage categories.
+Configure wallpapers.
+Manage public information sources.
+Review security logs.
+Manage support tickets.
+View analytics.
+
+Implement strict role-based permissions and audit logging.
+
+23. DATABASE ARCHITECTURE
+
+Design a normalized PostgreSQL schema.
+
+Create tables for:
+
+users.
+roles.
+permissions.
+user_roles.
+organizations.
+organization_members.
+organization_verifications.
+problems.
+problem_categories.
+category_themes.
+projects.
+project_versions.
+project_documents.
+project_permissions.
+project_comments.
+project_analysis.
+organization_matches.
+appointments.
+appointment_slots.
+appointment_history.
+sponsorships.
+sponsorship_applications.
+sponsorship_milestones.
+payment_transactions.
+invoices.
+notifications.
+conversations.
+messages.
+knowledge_documents.
+document_chunks.
+user_activity.
+support_tickets.
+support_interactions.
+content_posts.
+content_comments.
+audit_logs.
+
+Include:
+
+UUID primary keys.
+Foreign keys.
+Unique constraints.
+Indexes.
+Timestamps.
+Soft deletion where appropriate.
+Database migrations.
+Transaction management.
+
+Use PostgreSQL row-level security where appropriate, alongside backend authorization.
+
+24. REST API DEVELOPMENT
+
+Create versioned endpoints under:
+
+/api/v1/
+
+Authentication:
+
+POST /auth/register
+POST /auth/login
+POST /auth/logout
+POST /auth/refresh
+POST /auth/forgot-password
+POST /auth/reset-password
+
+Users:
+
+GET /users/me
+PUT /users/me
+GET /users/{id}
+GET /users/me/activity
+
+Problems:
+
+GET /problems
+POST /problems
+GET /problems/{id}
+PUT /problems/{id}
+DELETE /problems/{id}
+
+Projects:
+
+GET /projects
+POST /projects
+GET /projects/{id}
+PUT /projects/{id}
+POST /projects/{id}/publish
+POST /projects/{id}/analyze
+POST /projects/{id}/documents
+
+Organizations:
+
+GET /organizations
+POST /organizations
+GET /organizations/{id}
+PUT /organizations/{id}
+POST /organizations/{id}/verify
+
+Appointments:
+
+POST /appointments
+GET /appointments
+GET /appointments/{id}
+PUT /appointments/{id}
+POST /appointments/{id}/approve
+POST /appointments/{id}/reject
+POST /appointments/{id}/reschedule
+
+AI:
+
+POST /ai/chat
+POST /ai/analyze-project
+POST /ai/match-organizations
+POST /ai/prepare-appointment
+POST /ai/analyze-documents
+POST /ai/next-steps
+
+Sponsorship:
+
+GET /sponsorships
+POST /sponsorships
+POST /sponsorships/apply
+GET /sponsorships/applications
+
+Payments:
+
+POST /payments/create-order
+POST /payments/verify
+POST /payments/webhook
+GET /payments/history
+
+Notifications:
+
+GET /notifications
+PUT /notifications/{id}/read
+
+Analytics:
+
+GET /analytics/user
+GET /analytics/organization
+GET /analytics/admin
+
+Category themes:
+
+GET /categories
+GET /categories/{id}
+GET /categories/{id}/theme
+
+Provide:
+
+Request validation.
+Authorization.
+Error handling.
+Pagination.
+Filtering.
+Rate limiting.
+OpenAPI documentation.
+25. PREMIUM UI/UX DESIGN
+
+Create a highly attractive, modern, futuristic, professional interface.
+
+The application must feel like a combination of:
+
+A scientific research platform.
+A modern innovation ecosystem.
+An environmental technology portal.
+An AI-powered collaboration platform.
+A professional government and industry innovation marketplace.
+Branding
+
+Name: IRL – Innovative Research Lab.
+
+Suggested color palette:
+
+Deep Navy: #10243A
+Innovation Blue: #2563EB
+Emerald: #10B981
+White: #FFFFFF
+Light Background: #F5F8FC
+Dark Text: #172033
+
+Category themes must override accent colors when appropriate.
+
+Design elements
+Dynamic wallpapers.
+Glassmorphism.
+Premium gradients.
+Animated hero sections.
+Modern dashboard cards.
+Interactive charts.
+Beautiful project cards.
+Advanced search.
+Smooth transitions.
+Subtle micro-interactions.
+Animated loading states.
+Professional typography.
+Consistent spacing.
+Modern icons.
+Responsive navigation.
+Responsive design
+
+Support:
+
+Desktop.
+Laptop.
+Tablet.
+Mobile.
+
+Create both light and dark modes.
+
+Landing page
+
+Include:
+
+Hero section.
+IRL mission.
+How IRL works.
+Problem categories.
+Featured innovations.
+Government and organization ecosystem.
+AI assistant introduction.
+Success stories.
+Impact statistics.
+Call to action.
+Footer.
+
+Ensure that the application is visually attractive without sacrificing performance or accessibility.
+
+26. SECURITY REQUIREMENTS
+
+Implement:
+
+Argon2 or bcrypt password hashing.
+Secure JWT handling.
+Refresh token rotation.
+RBAC.
+Input validation.
+SQL injection prevention.
+XSS protection.
+CSRF protection where applicable.
+CORS configuration.
+Rate limiting.
+Secure file uploads.
+Malware scanning.
+Webhook signature validation.
+Secrets management.
+Audit logs.
+Data access controls.
+Backup strategy.
+
+Follow OWASP security recommendations.
+
+Never expose:
+
+API keys.
+Database passwords.
+Private files.
+Administrative secrets.
+Payment credentials.
+
+Follow applicable Indian data protection requirements, including the DPDP Act.
+
+27. TESTING AND QUALITY ASSURANCE
+
+Build automated tests.
+
+Backend
+Unit tests.
+API integration tests.
+Authentication tests.
+Authorization tests.
+Database tests.
+Payment webhook tests.
+File access tests.
+AI service tests.
+Frontend
+Component tests.
+Form validation tests.
+Navigation tests.
+API integration tests.
+User workflow tests.
+Category wallpaper tests.
+End-to-end tests
+
+Test these complete workflows:
+
+User registration.
+Login.
+Profile creation.
+Problem submission.
+Project creation.
+Document upload.
+AI project analysis.
+Organization matching.
+Appointment booking.
+Organization review.
+Appointment approval.
+Sponsorship application.
+Payment sandbox transaction.
+Notification delivery.
+Category wallpaper switching.
+Private document access.
+Admin moderation.
+
+Use pytest and Playwright.
+
+Fix all discovered errors before declaring the application ready.
+
+28. DEPLOYMENT AND REPOSITORY STRUCTURE
+
+Create a deployment-ready repository.
+
+Suggested structure:
+
+irl/
+
+frontend/
+backend/
+ai_engine/
+workers/
+database/
+infrastructure/
+docker/
+tests/
+docs/
+docker-compose.yml
+.env.example
+README.md
+
+Provide:
+
+Dockerfiles.
+Docker Compose.
+PostgreSQL migrations.
+Database seed scripts.
+Development configuration.
+Production configuration.
+Render deployment configuration.
+Environment variable documentation.
+API documentation.
+Backup and restore instructions.
+CI/CD configuration.
+Health checks.
+Logging.
+Monitoring.
+
+Provide a one-command local development setup wherever possible.
+
+The application must run locally before deployment.
+
+29. DEVELOPMENT EXECUTION STRATEGY
+
+Build the application in the following phases.
+
+PHASE 1: System architecture, repository setup, UI foundation, design system, dynamic wallpapers, and database design.
+
+PHASE 2: Authentication, user profiles, roles, and permissions.
+
+PHASE 3: Home dashboard, Problem Center, and Innovation Hub.
+
+PHASE 4: Organization directory and verification.
+
+PHASE 5: AI analysis, organization matching, and RAG.
+
+PHASE 6: Appointment management and notifications.
+
+PHASE 7: Sponsorship and funding.
+
+PHASE 8: Payments and invoices.
+
+PHASE 9: Private document management and access control.
+
+PHASE 10: Analytics, productivity tracking, and talent discovery.
+
+PHASE 11: Admin dashboard and support center.
+
+PHASE 12: Testing, optimization, security auditing, and deployment.
+
+At the end of every phase:
+
+Run the application.
+Run automated tests.
+Fix errors.
+Verify database persistence.
+Verify API integration.
+Verify permissions.
+Check responsive design.
+Update documentation.
+Report completed functionality.
+Identify remaining work.
+
+Do not claim a phase is complete until its functionality has been implemented and tested.
+
+30. ADDITIONAL ADVANCED FEATURES
+
+Add the following features to make IRL more powerful and distinctive.
+
+Innovation Evidence Score
+
+Evaluate projects using:
+
+Supporting evidence.
+Prototype readiness.
+Testing results.
+Documentation quality.
+Technical feasibility.
+Real-world validation.
+Verified impact.
+
+Do not present AI scores as official certifications.
+
+Project Collaboration
+
+Allow multiple users to work on the same project with permission-based collaboration.
+
+Innovation Leaderboard
+
+Highlight projects based on transparent engagement and verified impact indicators.
+
+Environmental Impact Tracker
+
+Track measurable indicators such as:
+
+Water saved.
+Energy saved.
+Pollution reduced.
+Waste recycled.
+Trees restored.
+Wildlife habitats protected.
+
+Clearly distinguish measured results from estimated results.
+
+AI Presentation Generator
+
+Generate professional project presentations from project information.
+
+Research Collaboration
+
+Allow researchers, students, and experts to collaborate.
+
+Opportunity Alerts
+
+Notify users about relevant:
+
+Grants.
+Competitions.
+Research programs.
+Sponsorships.
+Innovation challenges.
+Mentorship opportunities.
+Mentor Connection
+
+Connect innovators with relevant experts.
+
+Project Development Tracker
+
+Track:
+
+Idea → Prototype → Testing → Improvement → Pilot → Deployment → Impact Monitoring.
+
+Public Innovation Showcase
+
+Provide public project pages for innovations approved for public display.
+
+31. CRITICAL DEVELOPMENT RULES
+
+These rules are mandatory.
+
+Build real functionality, not static mockups.
+Every major button must work.
+Every form must validate and save information.
+All important information must persist in PostgreSQL.
+Frontend and backend must communicate through real APIs.
+Implement meaningful loading, error, empty, and success states.
+Never hardcode fake production data.
+Clearly distinguish demo data from verified information.
+Do not fake payment success.
+Do not fake appointment confirmations.
+Do not fake government approvals.
+Do not fake sponsorship approvals.
+Do not expose private project information.
+Implement secure document access.
+Keep the code modular and reusable.
+Provide complete installation instructions.
+Ensure the application runs locally.
+Optimize the application for mobile.
+Implement all category-specific wallpapers.
+Do not stop after producing the initial frontend.
+Continue implementing the backend and database.
+Test all critical workflows.
+Document external API credentials and setup.
+Clearly report any unavailable integrations or incomplete functionality.
+32. FINAL DELIVERABLES
+
+At completion, provide:
+
+Complete React frontend.
+Complete FastAPI backend.
+PostgreSQL database schema.
+All database migrations.
+Authentication and authorization.
+AI and RAG implementation.
+All REST API endpoints.
+Dynamic category-based wallpaper system.
+Problem Center.
+Innovation Hub.
+Organization directory.
+Appointment management.
+Sponsorship management.
+Payment integration.
+Private document management.
+Email and notification system.
+Analytics dashboards.
+Admin dashboard.
+Support dashboard.
+Automated tests.
+Docker configuration.
+Render deployment configuration.
+Environment variable template.
+API documentation.
+Complete README.
+Demo accounts and seed data.
+Security checklist.
+Deployment instructions.
+33. FINAL ACCEPTANCE CRITERIA
+
+The application will be considered ready only when:
+
+Frontend runs successfully.
+Backend runs successfully.
+Database connectivity works.
+User registration works.
+Login works.
+User permissions work.
+Projects can be created and saved.
+Problems can be submitted.
+Documents can be uploaded securely.
+AI services work with configured credentials.
+Organization matching uses actual stored records.
+Appointment workflows work.
+Sponsorship workflows work.
+Payment sandbox integration works.
+Notifications work with configured providers.
+Analytics display real stored data.
+Admin functionality works.
+Category-specific wallpapers work.
+Wallpapers switch automatically when categories change.
+Mobile responsiveness works.
+Automated tests pass.
+Deployment instructions are verified.
+34. START DEVELOPMENT NOW
+
+Begin immediately.
+
+First, inspect the available development environment and create the complete repository structure.
+
+Then:
+
+Create the system architecture.
+Set up the React frontend.
+Set up the FastAPI backend.
+Configure PostgreSQL.
+Build the design system.
+Implement the dynamic category-based wallpaper architecture.
+Build the authentication system.
+Continue implementing every module phase by phase.
+
+Do not merely explain how the application should be built.
+
+ACTUALLY BUILD THE APPLICATION.
+
+Do not stop after generating a plan, UI mockup, landing page, or sample code.
+
+Run the application, test it, fix errors, connect all modules, and continue until the complete working implementation is delivered.
+
+If the available coding environment cannot complete everything in one session, preserve the repository, document progress, and continue from the last completed phase without replacing working code.
+
+FINAL PRODUCT GOAL:
+
+Deliver IRL as a fully functional, secure, attractive, scalable, AI-powered innovation ecosystem that connects real-world problems with real innovators and helps transform innovative ideas into practical solutions for society and the environment.
+
+IRL – INNOVATIVE RESEARCH LAB
+
+Discover. Innovate. Connect. Develop. Transform.

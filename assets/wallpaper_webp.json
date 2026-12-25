@@ -1,0 +1,524 @@
+{
+ "agriculture": {
+  "desktop": {
+   "file": "agriculture_desktop.webp",
+   "bytes": 220374,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "agriculture_mobile.webp",
+   "bytes": 122344,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9991
+  },
+  "thumb": {
+   "file": "agriculture_thumb.webp",
+   "bytes": 12084,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "air-pollution": {
+  "desktop": {
+   "file": "air-pollution_desktop.webp",
+   "bytes": 205710,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9992
+  },
+  "mobile": {
+   "file": "air-pollution_mobile.webp",
+   "bytes": 98304,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9988
+  },
+  "thumb": {
+   "file": "air-pollution_thumb.webp",
+   "bytes": 11286,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9999
+  }
+ },
+ "climate-change": {
+  "desktop": {
+   "file": "climate-change_desktop.webp",
+   "bytes": 180404,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9987
+  },
+  "mobile": {
+   "file": "climate-change_mobile.webp",
+   "bytes": 89036,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "climate-change_thumb.webp",
+   "bytes": 9248,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9987
+  }
+ },
+ "coastal": {
+  "desktop": {
+   "file": "coastal_desktop.webp",
+   "bytes": 201372,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "coastal_mobile.webp",
+   "bytes": 95518,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "coastal_thumb.webp",
+   "bytes": 10366,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "default": {
+  "desktop": {
+   "file": "default_desktop.webp",
+   "bytes": 102668,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "default_mobile.webp",
+   "bytes": 64550,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9995
+  },
+  "thumb": {
+   "file": "default_thumb.webp",
+   "bytes": 7608,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "education": {
+  "desktop": {
+   "file": "education_desktop.webp",
+   "bytes": 68932,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9985
+  },
+  "mobile": {
+   "file": "education_mobile.webp",
+   "bytes": 30046,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9988
+  },
+  "thumb": {
+   "file": "education_thumb.webp",
+   "bytes": 9076,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9983
+  }
+ },
+ "energy": {
+  "desktop": {
+   "file": "energy_desktop.webp",
+   "bytes": 126506,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "energy_mobile.webp",
+   "bytes": 46948,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "energy_thumb.webp",
+   "bytes": 7906,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "environment": {
+  "desktop": {
+   "file": "environment_desktop.webp",
+   "bytes": 151566,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9998
+  },
+  "mobile": {
+   "file": "environment_mobile.webp",
+   "bytes": 121732,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "environment_thumb.webp",
+   "bytes": 9082,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9996
+  }
+ },
+ "food-security": {
+  "desktop": {
+   "file": "food-security_desktop.webp",
+   "bytes": 186444,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "food-security_mobile.webp",
+   "bytes": 122564,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "food-security_thumb.webp",
+   "bytes": 10682,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "healthcare": {
+  "desktop": {
+   "file": "healthcare_desktop.webp",
+   "bytes": 37486,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9992
+  },
+  "mobile": {
+   "file": "healthcare_mobile.webp",
+   "bytes": 22486,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9991
+  },
+  "thumb": {
+   "file": "healthcare_thumb.webp",
+   "bytes": 5002,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9995
+  }
+ },
+ "other": {
+  "desktop": {
+   "file": "other_desktop.webp",
+   "bytes": 82594,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9999
+  },
+  "mobile": {
+   "file": "other_mobile.webp",
+   "bytes": 29726,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9999
+  },
+  "thumb": {
+   "file": "other_thumb.webp",
+   "bytes": 4678,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "public-safety": {
+  "desktop": {
+   "file": "public-safety_desktop.webp",
+   "bytes": 140782,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9996
+  },
+  "mobile": {
+   "file": "public-safety_mobile.webp",
+   "bytes": 64994,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9998
+  },
+  "thumb": {
+   "file": "public-safety_thumb.webp",
+   "bytes": 10478,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9997
+  }
+ },
+ "rural-development": {
+  "desktop": {
+   "file": "rural-development_desktop.webp",
+   "bytes": 145240,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "rural-development_mobile.webp",
+   "bytes": 82152,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "rural-development_thumb.webp",
+   "bytes": 8460,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ },
+ "smart-cities": {
+  "desktop": {
+   "file": "smart-cities_desktop.webp",
+   "bytes": 141538,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9997
+  },
+  "mobile": {
+   "file": "smart-cities_mobile.webp",
+   "bytes": 67118,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9995
+  },
+  "thumb": {
+   "file": "smart-cities_thumb.webp",
+   "bytes": 8394,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9999
+  }
+ },
+ "transportation": {
+  "desktop": {
+   "file": "transportation_desktop.webp",
+   "bytes": 117720,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9998
+  },
+  "mobile": {
+   "file": "transportation_mobile.webp",
+   "bytes": 70584,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9999
+  },
+  "thumb": {
+   "file": "transportation_thumb.webp",
+   "bytes": 7970,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9999
+  }
+ },
+ "waste-management": {
+  "desktop": {
+   "file": "waste-management_desktop.webp",
+   "bytes": 134428,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 0.9985
+  },
+  "mobile": {
+   "file": "waste-management_mobile.webp",
+   "bytes": 40006,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9981
+  },
+  "thumb": {
+   "file": "waste-management_thumb.webp",
+   "bytes": 14120,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9989
+  }
+ },
+ "water": {
+  "desktop": {
+   "file": "water_desktop.webp",
+   "bytes": 148756,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "water_mobile.webp",
+   "bytes": 111896,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 0.9987
+  },
+  "thumb": {
+   "file": "water_thumb.webp",
+   "bytes": 8808,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 0.9999
+  }
+ },
+ "wildlife": {
+  "desktop": {
+   "file": "wildlife_desktop.webp",
+   "bytes": 124174,
+   "size": [
+    1599,
+    906
+   ],
+   "nonwhite": 1.0
+  },
+  "mobile": {
+   "file": "wildlife_mobile.webp",
+   "bytes": 53420,
+   "size": [
+    560,
+    988
+   ],
+   "nonwhite": 1.0
+  },
+  "thumb": {
+   "file": "wildlife_thumb.webp",
+   "bytes": 8358,
+   "size": [
+    320,
+    181
+   ],
+   "nonwhite": 1.0
+  }
+ }
+}

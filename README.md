@@ -65,6 +65,5 @@ Then run the checks:
 See [download/README.md](download/README.md) for additional QA scripts and
 project details. Features that need external services (email delivery, real
 payments, Google sign-in, external AI, and server-side storage) are simulated or
-unavailable in this offline demo. Google sign-in fails closed until real OAuth
-is implemented and configured; the app never treats a typed email as proof of
-a Google account.
+unavailable in this offline demo. The Google button offers a local demo only:
+it checks email syntax but does not contact Google or verify account ownership.

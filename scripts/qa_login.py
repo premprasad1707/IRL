@@ -23,9 +23,44 @@ with sync_playwright() as p:
     })""")
     google_before = page.evaluate("() => ({ users: S.count('users'), signedIn: !!IRL.auth.user() })")
     page.click("button:has-text('Continue with Google')")
-    page.wait_for_selector("#toast-root [role='alert']", timeout=3000)
-    google_notice = page.locator("#toast-root [role='alert']").last.inner_text()
-    google_after = page.evaluate("() => ({ users: S.count('users'), signedIn: !!IRL.auth.user() })")
+    page.wait_for_selector("#modal-root #google-demo-submit", timeout=3000)
+    page.fill("#modal-root #f-googleDemoEmail", "not-an-email")
+    page.click("#google-demo-submit")
+    page.wait_for_function("() => document.querySelector('#modal-root #f-googleDemoEmail-err')?.textContent")
+    invalid_demo_email = page.locator("#modal-root #f-googleDemoEmail-err").inner_text()
+    page.fill("#modal-root #f-googleDemoEmail", "offline..demo@example..org")
+    page.click("#google-demo-submit")
+    page.wait_for_function("() => document.querySelector('#modal-root #f-googleDemoEmail-err')?.textContent")
+    malformed_demo_email = page.locator("#modal-root #f-googleDemoEmail-err").inner_text()
+    after_invalid_demo = page.evaluate("() => ({ users: S.count('users'), signedIn: !!IRL.auth.user() })")
+    page.fill("#modal-root #f-googleDemoEmail", "offline.demo@example.org")
+    page.fill("#modal-root #f-googleDemoName", "Offline Demo")
+    page.click("#google-demo-submit")
+    page.wait_for_timeout(700)
+    google_demo_state = page.evaluate("""() => {
+      const user = IRL.auth.user();
+      return {
+        hash: location.hash,
+        users: S.count('users'),
+        signedIn: !!user,
+        email: user?.email || '',
+        verified: user?.verifiedEmail ?? null,
+        demo: user?.demo ?? null,
+        authProvider: user?.authProvider || '',
+        verificationEmail: S.filter('emails', e => e.to === 'offline.demo@example.org' && e.templateKey === 'auth.verify').length > 0
+      };
+    }""")
+    page.evaluate("async () => { if (IRL.auth.user()) await IRL.auth.logout(); }")
+    page.goto(URL + "#/login")
+    page.wait_for_timeout(600)
+    page.click("button:has-text('Continue with Google')")
+    page.wait_for_selector("#modal-root #google-demo-submit", timeout=3000)
+    page.fill("#modal-root #f-googleDemoEmail", "admin@irl.demo")
+    page.click("#google-demo-submit")
+    page.wait_for_function("() => document.querySelector('#modal-root #f-googleDemoEmail-err')?.textContent")
+    existing_demo_error = page.locator("#modal-root #f-googleDemoEmail-err").inner_text()
+    after_existing_demo = page.evaluate("() => ({ users: S.count('users'), signedIn: !!IRL.auth.user() })")
+    page.click("#modal-root button:has-text('Cancel')")
     before_type = page.evaluate("() => document.querySelector('#f-password')?.type")
     page.click(".password-toggle")
     after_type = page.evaluate("() => document.querySelector('#f-password')?.type")
@@ -89,7 +124,10 @@ with sync_playwright() as p:
     browser.close()
 
 print("DESKTOP", desktop)
-print("GOOGLE_SIGN_IN_BLOCKED", google_notice, "before:", google_before, "after:", google_after)
+print("GOOGLE_INVALID_EMAIL", invalid_demo_email, "state:", after_invalid_demo)
+print("GOOGLE_MALFORMED_EMAIL", malformed_demo_email)
+print("GOOGLE_OFFLINE_DEMO", google_demo_state)
+print("GOOGLE_EXISTING_ACCOUNT", existing_demo_error, "state:", after_existing_demo)
 print("PASSWORD_TOGGLE", before_type, after_type)
 print("INVALID_LOGIN", invalid)
 print("USERNAME_LOGIN", username_login)
@@ -99,5 +137,14 @@ print("VALID_RESET", valid_reset)
 print("NEW_PASSWORD_LOGIN", new_login)
 print("MOBILE", mobile)
 print("CONSOLE_ERRORS", len(errors))
-assert "Google OAuth is not configured" in google_notice
-assert google_after == google_before
+assert "valid email address" in invalid_demo_email
+assert "valid email address" in malformed_demo_email
+assert after_invalid_demo == google_before
+assert google_demo_state["hash"].startswith("#/verify")
+assert google_demo_state["email"] == "offline.demo@example.org"
+assert google_demo_state["verified"] is False
+assert google_demo_state["demo"] is True
+assert google_demo_state["authProvider"] == "google-demo"
+assert google_demo_state["verificationEmail"]
+assert "already has an IRL account" in existing_demo_error
+assert after_existing_demo == {"users": google_demo_state["users"], "signedIn": False}

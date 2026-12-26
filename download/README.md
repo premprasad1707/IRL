@@ -42,7 +42,7 @@ http://127.0.0.1:8765/IRL-Innovative-Research-Lab.html
 ### Step 4: Sign in
 
 - **Email / username + password:** Choose **Log in**, then enter any demo account below (for example `admin` / `Admin@123`).
-- **Continue with Google:** Google OAuth is not configured in this offline demo. The button shows an unavailable notice and does not sign in or create an account. Use an IRL email/username and password instead.
+- **Continue with Google (demo):** The offline demo checks email syntax but does not contact Google or confirm that an address has a Google account. An unused address creates a local account that must be verified through the local email outbox. Existing IRL accounts must use email/username and password.
 
 ### Optional: set up & run automated QA tests (one by one)
 
@@ -119,9 +119,9 @@ adaptive scrims, gradient fallback).
 
 Simulated / not implemented: email delivery (messages appear as local previews),
 real payments (no real card or funds are processed), an external LLM provider,
-Google OAuth, and server-side data storage. The Google button is unavailable
-until real OAuth integration and verification are configured; it never trusts a
-user-entered email as proof of a Google account.
+Google OAuth, and server-side data storage. The Google button is an explicitly
+labelled offline demo: it checks email syntax only and never treats a typed
+address as proof of Google account ownership.
 
 ## Wallpaper system (Section 6)
 

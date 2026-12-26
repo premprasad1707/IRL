@@ -60,10 +60,16 @@ const A = IRL.auth = (() => {
   const loginAttempts = {}; // simple client-side throttle; real rate limiting must be enforced server-side
   const resetAttempts = {};
   api.ACCESS_TTL = ACCESS_TTL;
+  const EMAIL_PATTERN = /^[A-Z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$/i;
 
   /* ---------- validation ---------- */
   api.validatePassword = (pw) => (typeof pw === 'string' && pw.length >= 8 && /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /\d/.test(pw)) ? '' : 'Use at least 8 characters with upper and lower case letters and a number.';
-  api.validateEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim()) ? '' : 'Enter a valid email address.';
+  api.validateEmail = (value) => {
+    const email = String(value || '').trim();
+    const [localPart, ...domainParts] = email.split('@');
+    const topLevelDomain = domainParts.length === 1 ? domainParts[0].split('.').pop() : '';
+    return email.length <= 254 && localPart.length <= 64 && domainParts.length === 1 && topLevelDomain.length >= 2 && EMAIL_PATTERN.test(email) ? '' : 'Enter a valid email address.';
+  };
   api.validatePhone = (p) => /^(\+?91[\s-]?)?[6-9]\d{9}$/.test(String(p || '').replace(/[\s-]/g, '')) ? '' : 'Enter a valid 10-digit Indian mobile number.';
 
   /* ---------- registration ---------- */
@@ -126,6 +132,42 @@ const A = IRL.auth = (() => {
     const tokens = await api.grant(user, remember);
     IRL.audit.log('auth.login', 'Logged in' + (remember ? ' (remember me)' : ''), user.id); IRL.activity.record('login', user.id);
     return { ok: true, user: S.get('users', user.id), unverified: !user.verifiedEmail, ...tokens };
+  };
+  api.loginWithGoogleDemo = async ({ email, name, category = 'Innovator', remember = false } = {}) => {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const emailError = api.validateEmail(cleanEmail);
+    if (emailError) return { ok: false, error: emailError };
+    if (S.find('users', (u) => u.email.toLowerCase() === cleanEmail)) {
+      return { ok: false, error: 'This email already has an IRL account. Sign in with your IRL email and password instead.' };
+    }
+    if (S.setting('allowRegistration', true) !== true) {
+      return { ok: false, error: 'Registration is currently closed by the administrator.' };
+    }
+    if (!A.USER_CATEGORIES.includes(category)) return { ok: false, error: 'Choose a valid account category.' };
+
+    const cleanName = String(name || '').trim() || cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const salt = U.randomHex(16);
+    const user = S.insert('users', {
+      __prefix: 'USR', name: cleanName, email: cleanEmail, phone: '', country: 'India', state: '', city: '',
+      category, institution: '', interests: [], skills: [], bio: '', roles: [A.ROLE_BY_CATEGORY[category] || 'innovator'],
+      orgId: null, status: 'active', verifiedEmail: false, consentContact: false, demo: true, authProvider: 'google-demo',
+      salt, passwordHash: await C.pbkdf2Hex(U.randomToken(24), salt),
+    });
+    if (A.ORG_CATEGORIES.includes(category)) {
+      const org = S.insert('organizations', {
+        __prefix: 'ORG', name: `${cleanName}'s organization`,
+        type: ({ 'Government Organization': 'Government department', 'Private Organization': 'Private company', NGO: 'NGO', University: 'University' })[category],
+        description: 'Profile created via the offline Google sign-in demo — complete it to request verification.',
+        categories: [], ownerId: user.id, verified: false, verificationStatus: 'not_requested', demo: true, listing: 'irl',
+      });
+      S.update('users', user.id, { orgId: org.id });
+    }
+    const code = await api.issueCode(cleanEmail, 'verify');
+    IRL.notify.email(cleanEmail, 'auth.verify', { name: cleanName, code }, { userId: user.id });
+    const tokens = await api.grant(S.get('users', user.id), remember);
+    IRL.audit.log('auth.register_google_demo', `New ${category} account via offline sign-in demo`, user.id);
+    IRL.activity.record('login', user.id);
+    return { ok: true, created: true, unverified: true, user: S.get('users', user.id), ...tokens };
   };
   api.grant = async (user, remember) => {
     const sessId = await newRefresh(user.id, U.randomToken(8), remember);

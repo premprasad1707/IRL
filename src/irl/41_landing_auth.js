@@ -26,8 +26,38 @@
   };
   const redirectIfSignedIn = (user) => { if (user) { R.go('/', {}, { replace: true }); return true; } return false; };
   const termsLabel = raw('I accept the <a href="#/terms" target="_blank">Terms and Conditions</a> and the <a href="#/privacy" target="_blank">Privacy Policy</a>');
-  const showGoogleSignInUnavailable = () => {
-    IRL.toast.err('Google sign-in is unavailable because real Google OAuth is not configured for this app. No account was signed in or created. Use your IRL email and password instead.');
+  const openGoogleDemo = (next = '/') => {
+    const F = UI.form([
+      { name: 'googleDemoEmail', label: 'Email address (format checked only)', type: 'email', required: true, placeholder: 'you@example.com', autocomplete: 'email' },
+      { name: 'googleDemoName', label: 'Full name (optional)', placeholder: 'Used for your local demo profile' },
+      { name: 'googleDemoCategory', label: 'Account category', type: 'select', options: A.USER_CATEGORIES.map((c) => ({ value: c, label: c })), value: 'Innovator', span: true },
+    ], { cols: 2 });
+    const body = PG.node(h`<div class="stack">
+      <div class="callout callout-warn">${ic('alert-triangle', 16)}<div><b>Offline demo only.</b> This does not contact Google or confirm that this address has a Google account. It checks email format only. An unused address creates a local demo account with email verification pending; an existing IRL account must use its password.</div></div>
+      <div class="form-host"></div>
+    </div>`);
+    body.querySelector('.form-host').replaceWith(F.el);
+    const submitAct = UI.act(() => F.submit());
+    const m = UI.modal({
+      title: 'Continue with Google (demo)',
+      wide: true,
+      body,
+      actions: UI.btn({ label: 'Cancel', variant: 'ghost', onClick: () => m.close() }).__raw + UI.btn({ label: 'Create local demo account', icon: 'chrome', attrs: `data-act="${submitAct}" id="google-demo-submit"` }).__raw,
+    });
+    F.onSubmit(async (v) => {
+      const btn = document.getElementById('google-demo-submit');
+      if (btn) btn.disabled = true;
+      try {
+        const r = await A.loginWithGoogleDemo({ email: v.googleDemoEmail, name: v.googleDemoName, category: v.googleDemoCategory });
+        if (!r.ok) { F.setError('googleDemoEmail', r.error); return; }
+        UI.closeAllModals();
+        IRL.layout.refreshChrome();
+        IRL.toast.ok('Local demo account created. Verify the email using the local outbox.');
+        R.go('/verify', { next: next || '/' });
+      } finally {
+        if (btn && btn.isConnected) btn.disabled = false;
+      }
+    });
   };
 
   /* ================= landing ================= */
@@ -88,7 +118,7 @@
       { name: 'remember', type: 'checkbox', label: 'Keep me signed in on this device' },
     ], { values: { email: query.email || '', remember: false }, cols: 1 });
     const submitAct = UI.act(() => F.submit());
-    const actions = h`<div class="auth-actions">${UI.btn({ label: 'Sign in', icon: 'log-in', type: 'button', attrs: `data-act="${submitAct}" id="login-submit"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: showGoogleSignInUnavailable })}</div>`;
+    const actions = h`<div class="auth-actions">${UI.btn({ label: 'Sign in', icon: 'log-in', type: 'button', attrs: `data-act="${submitAct}" id="login-submit"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: () => openGoogleDemo(next) })}</div>`;
     F.onSubmit(async (v) => {
       const submit = document.getElementById('login-submit');
       if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.textContent = 'Signing in…'; }
@@ -143,7 +173,7 @@
       IRL.layout.refreshChrome(); IRL.toast.ok('Account created — verify your email to continue.');
       R.go('/verify', { next: '/' });
     });
-    const actions = h`<div class="form-actions">${UI.btn({ label: 'Create account', icon: 'user-plus', type: 'button', attrs: `data-act="${submitAct}"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: showGoogleSignInUnavailable })}</div>`;
+    const actions = h`<div class="form-actions">${UI.btn({ label: 'Create account', icon: 'user-plus', type: 'button', attrs: `data-act="${submitAct}"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: () => openGoogleDemo('/') })}</div>`;
     const wrap = authShell({ title: 'Sign up for free', sub: 'Join as a student, innovator, researcher, organization, mentor or sponsor.', form: F.el, foot: h`<span>Already have an account?</span><a href="#/login">Log in</a>`, bullets: ['Eleven user categories with role-based dashboards', 'Email verification and secure password hashing', 'Private documents stay private to you and your team'], wide: true });
     wrap.querySelector('.auth-form').appendChild(PG.node(actions));
     return wrap;

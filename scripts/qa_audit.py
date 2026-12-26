@@ -39,6 +39,7 @@ with sync_playwright() as p:
     discovered_icons = 0
     overflow_pages = []
     render_failures = []
+    carousel_failures = []
 
     for route in ROUTES:
         page.goto(URL + "#" + route)
@@ -57,9 +58,24 @@ with sync_playwright() as p:
         if state["emptyError"]:
             render_failures.append(route)
 
-    page.set_viewport_size({"width": 1280, "height": 800})
-    page.goto(URL + "#/")
-    page.wait_for_timeout(700)
+    carousel_page = browser.new_page(viewport={"width": 1280, "height": 800})
+    carousel_page.goto(URL + "#/")
+    carousel_page.wait_for_selector(".cat-strip .cat-card", timeout=10000)
+    carousel_desktop = carousel_page.evaluate("""() => {
+        const strip = document.querySelector('.cat-strip');
+        const bounds = strip.getBoundingClientRect();
+        const visible = [...strip.children].filter(card => {
+            const cardBounds = card.getBoundingClientRect();
+            return cardBounds.left >= bounds.left - 1 && cardBounds.right <= bounds.right + 1;
+        }).length;
+        return {visible, total: strip.children.length, clientWidth: strip.clientWidth, scrollWidth: strip.scrollWidth};
+    }""")
+    if carousel_desktop["visible"] != 3 or carousel_desktop["scrollWidth"] <= carousel_desktop["clientWidth"]:
+        carousel_failures.append("Desktop should show three focus areas and allow horizontal scrolling")
+    carousel_page.click('[data-cat-scroll="1"]')
+    carousel_page.wait_for_timeout(350)
+    desktop_advanced = carousel_page.locator(".cat-strip").evaluate("(strip) => strip.scrollLeft > 0")
+    carousel_page.locator(".cat-strip").evaluate("(strip) => strip.scrollLeft = 0")
     before = page.evaluate("() => document.documentElement.dataset.mode")
     page.click("#mode-btn")
     page.wait_for_timeout(250)
@@ -69,13 +85,60 @@ with sync_playwright() as p:
         crescentPath: document.querySelector('#mode-btn svg path')?.getAttribute('d') || ''
     })""")
 
-    page.set_viewport_size({"width": 375, "height": 812})
+    mobile_carousel_page = browser.new_page(viewport={"width": 375, "height": 812})
+    mobile_carousel_page.goto(URL + "#/")
+    mobile_carousel_page.wait_for_selector(".cat-strip .cat-card", timeout=10000)
+    carousel_mobile = mobile_carousel_page.evaluate("""() => {
+        const strip = document.querySelector('.cat-strip');
+        const bounds = strip.getBoundingClientRect();
+        const visible = [...strip.children].filter(card => {
+            const cardBounds = card.getBoundingClientRect();
+            return cardBounds.left >= bounds.left - 1 && cardBounds.right <= bounds.right + 1;
+        }).length;
+        return {visible, total: strip.children.length, clientWidth: strip.clientWidth, scrollWidth: strip.scrollWidth};
+    }""")
+    if carousel_mobile["visible"] != 2 or carousel_mobile["scrollWidth"] <= carousel_mobile["clientWidth"]:
+        carousel_failures.append("Mobile should show two focus areas and allow horizontal swiping")
+    mobile_carousel_page.click('[data-cat-scroll="1"]')
+    mobile_carousel_page.wait_for_timeout(350)
+    mobile_advanced = mobile_carousel_page.locator(".cat-strip").evaluate("(strip) => strip.scrollLeft > 0")
+    if not desktop_advanced or not mobile_advanced:
+        carousel_failures.append("Focus-area carousel arrows did not advance the slides")
+
     page.goto(URL + "#/search?q=qzvmpx123")
     page.wait_for_timeout(900)
     fallback = page.evaluate("""() => ({
         link: [...document.querySelectorAll('a')].find(a => a.textContent.includes('Search Google externally'))?.href || null,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     })""")
+
+    search_failures = []
+    page.goto(URL + "#/search?q=ai")
+    page.wait_for_timeout(550)
+    ai_titles = page.locator(".sres-title").all_text_contents()
+    if any("drain-blockage mapping" in title.lower() for title in ai_titles):
+        search_failures.append("AI search matched a word containing 'ai' as an unrelated substring")
+
+    page.goto(URL + "#/search?q=solar%20system%20design&type=tech")
+    page.wait_for_timeout(550)
+    tech_section = page.locator("section.glass").filter(has=page.locator("h2", has_text="Technologies & Skills"))
+    skill_titles = tech_section.locator(".sres-title").all_text_contents()
+    skill_links = tech_section.locator(".sres-title a").evaluate_all("(links) => links.map(a => a.getAttribute('href'))")
+    if not any("Solar system design" in title for title in skill_titles):
+        search_failures.append("A skill from an existing problem record was not indexed")
+    if not any("/problems/" in (href or "") or "/projects/" in (href or "") for href in skill_links):
+        search_failures.append("A skill result did not link to a source detail page")
+    innovator_section = page.locator("section.glass").filter(has=page.locator("h2", has_text="Innovators & Researchers"))
+    if any("Demo Clean Energy Foundation" in title for title in innovator_section.locator(".sres-title").all_text_contents()):
+        search_failures.append("An organization sponsor was incorrectly categorized as an innovator")
+
+    page.goto(URL + "#/")
+    page.wait_for_timeout(500)
+    page.locator("#global-search").fill("nitrate")
+    page.wait_for_timeout(350)
+    autocomplete_items = page.locator(".smart-ac:not([hidden]) .smart-ac-item").count()
+    if not autocomplete_items:
+        search_failures.append("Global search did not show grouped autocomplete results")
 
     tablet_overflow = []
     for route in ["/", "/search?q=water", "/problem-center", "/account", "/admin"]:
@@ -96,5 +159,10 @@ print("RENDER_FAILURES", render_failures)
 print("CONSOLE_ERRORS", len(console_errors))
 print("MODE_BEFORE", before)
 print("MODE_STATE", mode_state)
+print("CAROUSEL_DESKTOP", carousel_desktop, "advanced:", desktop_advanced)
+print("CAROUSEL_MOBILE", carousel_mobile, "advanced:", mobile_advanced)
 print("EXTERNAL_FALLBACK", fallback)
+print("SEARCH_FAILURES", search_failures)
 print("TABLET_OVERFLOW", tablet_overflow)
+assert not search_failures, "; ".join(search_failures)
+assert not carousel_failures, "; ".join(carousel_failures)

@@ -26,47 +26,8 @@
   };
   const redirectIfSignedIn = (user) => { if (user) { R.go('/', {}, { replace: true }); return true; } return false; };
   const termsLabel = raw('I accept the <a href="#/terms" target="_blank">Terms and Conditions</a> and the <a href="#/privacy" target="_blank">Privacy Policy</a>');
-  const openGoogleModal = (next = '/') => {
-    const accounts = S.filter('users', (u) => u.status === 'active').slice(0, 6);
-    const F = UI.form([
-      { name: 'email', label: 'Google email', type: 'email', required: true, placeholder: 'you@gmail.com', autocomplete: 'email' },
-      { name: 'name', label: 'Full name (for new accounts)', placeholder: 'Optional if you already have an account' },
-      { name: 'category', label: 'Account category (for new accounts)', type: 'select', options: A.USER_CATEGORIES.map((c) => ({ value: c, label: c })), value: 'Innovator', span: true },
-    ], { cols: 2 });
-    const finish = async (payload, errEl) => {
-      const r = await A.loginWithGoogle(payload);
-      if (!r.ok) { if (errEl) F.setError('email', r.error); else IRL.toast.err(r.error); return false; }
-      UI.closeAllModals();
-      IRL.layout.refreshChrome();
-      IRL.toast.ok(r.created ? `Welcome to IRL, ${r.user.name.split(' ')[0]}` : `Signed in with Google as ${r.user.name.split(' ')[0]}`);
-      R.go(next || '/');
-      return true;
-    };
-    const picker = accounts.map((u) => UI.listRow({
-      icon: 'chrome',
-      title: u.name,
-      sub: `${u.email} · ${u.roles.map((r) => A.ROLE_LABELS[r] || r).join(', ')}`,
-      onClick: () => finish({ email: u.email, name: u.name }),
-    }).__raw).join('');
-    const body = PG.node(h`<div class="stack">
-      <div class="callout callout-info">${ic('info', 16)}<div><b>Demo Google Sign-In.</b> Choose an account below or enter any Google email to sign in or create an account locally.</div></div>
-      ${accounts.length ? raw(h`<div><div class="small muted" style="margin-bottom:.4rem">Choose an account</div><div class="list">${raw(picker)}</div></div>`) : ''}
-      <div><div class="small muted" style="margin-bottom:.4rem">Or continue with another Google email</div><div class="form-host"></div></div>
-    </div>`);
-    body.querySelector('.form-host').replaceWith(F.el);
-    const submitAct = UI.act(() => F.submit());
-    const m = UI.modal({
-      title: 'Continue with Google',
-      wide: true,
-      body,
-      actions: UI.btn({ label: 'Cancel', variant: 'ghost', onClick: () => m.close() }).__raw + UI.btn({ label: 'Continue with Google', icon: 'chrome', attrs: `data-act="${submitAct}" id="google-submit"` }).__raw,
-    });
-    F.onSubmit(async (v) => {
-      const btn = document.getElementById('google-submit');
-      if (btn) btn.disabled = true;
-      const ok = await finish({ email: v.email, name: v.name, category: v.category }, true);
-      if (!ok && btn && btn.isConnected) btn.disabled = false;
-    });
+  const showGoogleSignInUnavailable = () => {
+    IRL.toast.err('Google sign-in is unavailable because real Google OAuth is not configured for this app. No account was signed in or created. Use your IRL email and password instead.');
   };
 
   /* ================= landing ================= */
@@ -102,7 +63,7 @@
       const pub = S.filter('organizations', (o) => !o.deletedAt).slice(0, 6);
       const root = PG.page(h`<div class="landing"><div data-hero-slot></div>
         <section class="landing-section" style="padding-bottom:0"><div class="landing-inner" data-landing-search></div></section>
-        <section class="landing-section"><div class="section-head"><div><h2>Choose a focus area — the whole workspace changes with it</h2><div class="small muted">Each category has its own wallpaper, accent colour and particles. Pick one and the theme follows you across every page; switch any time from the top bar without reloading.</div></div></div><div class="cat-strip" data-strip></div></section>
+        <section class="landing-section"><div class="section-head"><div><h2>Choose a focus area — the whole workspace changes with it</h2><div class="small muted">Each category has its own wallpaper, accent colour and particles. Pick one and the theme follows you across every page; switch any time from the top bar without reloading. Swipe or use the arrows to browse more.</div></div><div class="cat-strip-controls" aria-label="Focus area carousel controls"><button type="button" class="icon-btn" data-cat-scroll="-1" aria-label="Previous focus areas">${ic('chevron-left', 18)}</button><button type="button" class="icon-btn" data-cat-scroll="1" aria-label="Next focus areas">${ic('chevron-right', 18)}</button></div></div><div class="cat-strip" data-strip aria-label="Focus areas"></div></section>
         <section class="landing-section"><div class="landing-grid"><div><span class="pill pill-accent">Our mission</span><h2>Practical ideas, tested and implemented</h2><p>IRL exists to move useful ideas out of notebooks and into villages, wards, farms, clinics and classrooms. Members identify a concrete problem, build a documented solution and connect with the government bodies, companies, universities and sponsors who can help it scale.</p><p>Every project keeps its evidence with it: test results, documents, reviews, versions and measured impact, so an organization can judge it on facts rather than a pitch.</p><p class="small muted">IRL is an independent platform, not an official government portal. Listings of public bodies use public information only and do not mean that they participate in IRL.</p></div><div class="cards cards-2">${raw(steps.map((s, k) => h`<div class="card-simple"><span class="card-num">${k + 1}</span>${ic(s[0], 22)}<h3>${s[1]}</h3><p>${s[2]}</p></div>`).join(''))}</div></div></section>
         <section class="landing-section"><div class="section-head"><div><h2>Featured innovations</h2><div class="small muted">Published projects from the Innovation Hub</div></div>${raw(UI.btn({ label: 'See all', href: '/explore', variant: 'ghost', size: 'sm', icon: 'arrow-right' }))}</div><div class="cards cards-3">${raw(featured.join(''))}</div></section>
         <section class="landing-section"><div class="section-head"><div><h2>Who IRL is for</h2></div></div><div class="who-grid">${raw(who.map((w) => h`<span class="chip-static">${w}</span>`).join(''))}</div></section>
@@ -111,6 +72,9 @@
         <footer class="landing-footer"><div><b>IRL – Innovative Research Lab</b><p class="small muted">An independent innovation platform. Not an official government portal.</p></div><nav><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/help">Help</a><a href="#/organizations">Organizations</a><a href="#/news">News</a></nav></footer>
       </div>`, 'landing-wrap');
       PG.lazy(root); root.querySelector('[data-hero-slot]').replaceWith(hero); root.querySelector('[data-landing-search]').appendChild(PG.smartSearchBar({ id: 'landing-smart-search', large: true, placeholder: 'Search problems, projects, research, technologies, organizations, funding…' })); root.querySelector('[data-strip]').replaceWith(strip);
+      root.querySelectorAll('[data-cat-scroll]').forEach((button) => button.addEventListener('click', () => {
+        strip.scrollBy({ left: Number(button.dataset.catScroll) * strip.clientWidth * .85, behavior: T.reducedMotion() ? 'auto' : 'smooth' });
+      }));
       return root;
     } });
 
@@ -124,7 +88,7 @@
       { name: 'remember', type: 'checkbox', label: 'Keep me signed in on this device' },
     ], { values: { email: query.email || '', remember: false }, cols: 1 });
     const submitAct = UI.act(() => F.submit());
-    const actions = h`<div class="auth-actions">${UI.btn({ label: 'Sign in', icon: 'log-in', type: 'button', attrs: `data-act="${submitAct}" id="login-submit"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: () => openGoogleModal(next) })}</div>`;
+    const actions = h`<div class="auth-actions">${UI.btn({ label: 'Sign in', icon: 'log-in', type: 'button', attrs: `data-act="${submitAct}" id="login-submit"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: showGoogleSignInUnavailable })}</div>`;
     F.onSubmit(async (v) => {
       const submit = document.getElementById('login-submit');
       if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.textContent = 'Signing in…'; }
@@ -179,7 +143,7 @@
       IRL.layout.refreshChrome(); IRL.toast.ok('Account created — verify your email to continue.');
       R.go('/verify', { next: '/' });
     });
-    const actions = h`<div class="form-actions">${UI.btn({ label: 'Create account', icon: 'user-plus', type: 'button', attrs: `data-act="${submitAct}"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: () => openGoogleModal('/') })}</div>`;
+    const actions = h`<div class="form-actions">${UI.btn({ label: 'Create account', icon: 'user-plus', type: 'button', attrs: `data-act="${submitAct}"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: showGoogleSignInUnavailable })}</div>`;
     const wrap = authShell({ title: 'Sign up for free', sub: 'Join as a student, innovator, researcher, organization, mentor or sponsor.', form: F.el, foot: h`<span>Already have an account?</span><a href="#/login">Log in</a>`, bullets: ['Eleven user categories with role-based dashboards', 'Email verification and secure password hashing', 'Private documents stay private to you and your team'], wide: true });
     wrap.querySelector('.auth-form').appendChild(PG.node(actions));
     return wrap;

@@ -230,50 +230,6 @@ const A = IRL.auth = (() => {
     api.revokeAll(u.id); IRL.audit.log('auth.password_reset', 'Password reset — all sessions revoked', u.id);
     return { ok: true };
   };
-  api.loginWithGoogle = async ({ email, name, category = 'Innovator', remember = true } = {}) => {
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    if (api.validateEmail(cleanEmail)) return { ok: false, error: 'Enter a valid Google email address.' };
-    let user = S.find('users', (u) => u.email.toLowerCase() === cleanEmail);
-    let created = false;
-    if (user) {
-      if (user.status === 'suspended') {
-        IRL.audit.log('auth.login_blocked', 'Suspended account (Google)', user.id);
-        return { ok: false, error: 'This account is suspended. Contact IRL support for help.' };
-      }
-      const patch = { lastLoginAt: U.nowISO() };
-      if (!user.verifiedEmail) patch.verifiedEmail = true;
-      if (!user.authProvider) patch.authProvider = 'google';
-      S.update('users', user.id, patch);
-      IRL.audit.log('auth.login_google', 'Signed in with Google', user.id);
-    } else {
-      if (S.setting('allowRegistration', true) !== true) {
-        return { ok: false, error: 'Registration is currently closed by the administrator.' };
-      }
-      const cleanName = String(name || '').trim() || cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      const cat = A.USER_CATEGORIES.includes(category) ? category : 'Innovator';
-      const salt = U.randomHex(16);
-      user = S.insert('users', {
-        __prefix: 'USR', name: cleanName, email: cleanEmail, phone: '', country: 'India', state: '', city: '',
-        category: cat, institution: '', interests: [], skills: [], bio: '', roles: [A.ROLE_BY_CATEGORY[cat] || 'innovator'],
-        orgId: null, status: 'active', verifiedEmail: true, consentContact: false, demo: false, authProvider: 'google',
-        salt, passwordHash: await C.pbkdf2Hex(U.randomToken(24), salt),
-      });
-      if (A.ORG_CATEGORIES.includes(cat)) {
-        const org = S.insert('organizations', {
-          __prefix: 'ORG', name: `${cleanName}'s organization`,
-          type: ({ 'Government Organization': 'Government department', 'Private Organization': 'Private company', NGO: 'NGO', University: 'University' })[cat],
-          description: 'Profile created via Google sign-in — complete it to request verification.', categories: [],
-          ownerId: user.id, verified: false, verificationStatus: 'not_requested', demo: false, listing: 'irl',
-        });
-        S.update('users', user.id, { orgId: org.id });
-      }
-      created = true;
-      IRL.audit.log('auth.register_google', `New ${cat} account via Google`, user.id);
-    }
-    const tokens = await api.grant(S.get('users', user.id), remember);
-    IRL.activity.record('login', user.id);
-    return { ok: true, created, user: S.get('users', user.id), ...tokens };
-  };
   api.updateProfile = (patch) => { const u = api.user(); if (!u) return null; const safe = {}; ['name', 'phone', 'state', 'city', 'country', 'institution', 'bio', 'interests', 'skills', 'consentContact', 'avatarColor'].forEach((k) => { if (patch[k] !== undefined) safe[k] = patch[k]; }); return S.update('users', u.id, safe); };
   api.changePassword = async (current, next) => {
     const u = api.user(); if (!u) return { ok: false, error: 'Not signed in.' };

@@ -1,5 +1,7 @@
 # IRL – Innovative Research Lab (static demo build)
 
+For the short project quick start, see the [root README](../README.md).
+
 A single self-contained HTML app (`IRL-Innovative-Research-Lab.html`, ~5.89 MB) implementing the
 "MASTER AI SOFTWARE DEVELOPMENT PROMPT" for IRL as a **static page** — no backend server required,
 everything stored in the browser's local storage. Sample records carry a `Demo` badge.
@@ -20,7 +22,8 @@ cd C:\Desktop\IRL-source-code
 python scripts\build_irl.py
 ```
 
-This creates `download\IRL-Innovative-Research-Lab.html` and `download\IRL-wallpapers.zip`.
+The command prints a build summary and creates `download\IRL-Innovative-Research-Lab.html`
+and `download\IRL-wallpapers.zip`.
 
 ### Step 3: Start a local web server
 
@@ -39,7 +42,7 @@ http://127.0.0.1:8765/IRL-Innovative-Research-Lab.html
 ### Step 4: Sign in
 
 - **Email / username + password:** Choose **Log in**, then enter any demo account below (for example `admin` / `Admin@123`).
-- **Continue with Google:** Click **Continue with Google** on `#/login` or `#/signup` to pick an existing account or sign in / create a new account with any Google email locally.
+- **Continue with Google:** Google OAuth is not configured in this offline demo. The button shows an unavailable notice and does not sign in or create an account. Use an IRL email/username and password instead.
 
 ### Optional: set up & run automated QA tests (one by one)
 
@@ -116,8 +119,9 @@ adaptive scrims, gradient fallback).
 
 Simulated / not implemented: email delivery (messages appear as local previews),
 real payments (no real card or funds are processed), an external LLM provider,
-external Google OAuth (Continue with Google runs a local demo account picker and
-creates/signs into local accounts offline), and server-side data storage.
+Google OAuth, and server-side data storage. The Google button is unavailable
+until real OAuth integration and verification are configured; it never trusts a
+user-entered email as proof of a Google account.
 
 ## Wallpaper system (Section 6)
 
@@ -128,6 +132,8 @@ creates/signs into local accounts offline), and server-side data storage.
 - Category switching happens through the router (`?cat=`), never reloads the page; the theme persists
   across navigation (localStorage). Admin → Categories & wallpapers can recolour, re-icon, and upload
   a custom wallpaper per category, and create custom categories.
+- The landing-page focus areas use a swipeable carousel: three cards are shown on desktop and two on
+  mobile, with arrow controls to reach the remaining categories.
 
 ## Source layout
 
@@ -162,7 +168,7 @@ embedded in the current HTML output.
 - `python scripts\smoke.py` — Chromium smoke check across public and signed-in routes.
 - `python scripts\walk.py` — walks application routes and reports render errors.
 - `python scripts\qa_audit.py` — checks routes, console errors, layout overflow, theme persistence,
-  and the external-search fallback.
+  search relevance, skill indexing, autocomplete, and the external-search fallback.
 - `python scripts\qa_login.py` — checks login, password visibility, reset validation, and responsive layout.
 - `python scripts\qa_icon_controls.py` — clicks enabled SVG-bearing buttons one at a time across the route list.
 - `python scripts\qa_demo_accounts.py` — verifies all nine role-specific username/password accounts.

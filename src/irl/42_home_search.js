@@ -124,7 +124,12 @@
     education: ['literacy', 'school', 'student', 'learning', 'teaching'],
     wildlife: ['forest', 'elephant', 'animal', 'biodiversity', 'habitat'],
     climate: ['warming', 'carbon', 'emission', 'flood', 'drought', 'coastal'],
+    hackathon: ['event', 'challenge', 'competition', 'workshop'],
+    challenge: ['event', 'hackathon', 'competition'],
   };
+  const EVENT_TYPES = new Set(['event', 'challenge', 'competition', 'hackathon', 'workshop', 'conference']);
+  const normalizeWords = (text) => String(text || '').toLowerCase().normalize('NFKD')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
   const fuzzyEq = (a, b) => {
     if (a === b) return true;
     const la = a.length, lb = b.length;
@@ -146,37 +151,41 @@
   };
   const expandQuery = (q) => {
     const ql = String(q || '').trim().toLowerCase();
-    const rawTokens = ql.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
-    const words = U.words(ql);
-    const tokens = words.length ? words : rawTokens.filter((w) => w.length >= 2);
+    const words = normalizeWords(ql);
+    const tokens = U.words(ql);
+    const scoredTokens = tokens.length ? tokens : words.filter((w) => w.length >= 2);
     const syns = new Set();
-    tokens.forEach((w) => (SYNONYMS[w] || []).forEach((s) => syns.add(s)));
-    return { ql, tokens, syns: [...syns] };
+    scoredTokens.forEach((w) => (SYNONYMS[w] || []).forEach((s) => syns.add(s)));
+    return { ql, tokens: scoredTokens, syns: [...syns] };
   };
   const scoreItem = (qInfo, { title = '', desc = '', tags = [], extra = '', views = 0, verified = false }) => {
     if (!qInfo.ql) return 1;
-    const tl = String(title).toLowerCase();
-    const dl = String(desc).toLowerCase();
-    const tagStr = tags.join(' ').toLowerCase();
-    const exl = String(extra).toLowerCase();
-    const titleWords = tl.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
-    const allWords = `${dl} ${tagStr} ${exl}`.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+    const titleWords = normalizeWords(title);
+    const titleText = titleWords.join(' ');
+    const descWords = normalizeWords(desc);
+    const tagWords = normalizeWords(tags.join(' '));
+    const extraWords = normalizeWords(extra);
+    const narrativeWords = [...descWords, ...extraWords];
+    const allWords = [...descWords, ...tagWords, ...extraWords];
+    const queryText = normalizeWords(qInfo.ql).join(' ');
     let s = 0;
-    if (tl === qInfo.ql) s += 40;
-    else if (tl.startsWith(qInfo.ql)) s += 24;
-    else if (tl.includes(qInfo.ql)) s += 16;
+    if (titleText === queryText) s += 40;
+    else if (queryText.length >= 3 && titleText.startsWith(queryText)) s += 24;
+    else if (queryText.length >= 3 && (` ${titleText} `).includes(` ${queryText} `)) s += 16;
     for (const tok of qInfo.tokens) {
-      let matched = false;
-      if (titleWords.includes(tok)) { s += 12; matched = true; }
-      else if (titleWords.some((w) => w.startsWith(tok))) { s += 7; matched = true; }
-      else if (titleWords.some((w) => fuzzyEq(tok, w))) { s += 4; matched = true; }
-      if (tagStr.includes(tok)) { s += 6; matched = true; }
-      else if (dl.includes(tok) || exl.includes(tok)) { s += 3; matched = true; }
-      else if (!matched && allWords.some((w) => w.startsWith(tok) || fuzzyEq(tok, w))) { s += 2; matched = true; }
+      if (titleWords.includes(tok)) s += 12;
+      else if (tok.length >= 3 && titleWords.some((w) => w.startsWith(tok))) s += 7;
+      else if (tok.length >= 4 && titleWords.some((w) => fuzzyEq(tok, w))) s += 4;
+      if (tagWords.includes(tok)) s += 6;
+      else if (tok.length >= 3 && tagWords.some((w) => w.startsWith(tok))) s += 3;
+      else if (tok.length >= 4 && tagWords.some((w) => fuzzyEq(tok, w))) s += 2;
+      if (narrativeWords.includes(tok)) s += 3;
+      else if (tok.length >= 3 && narrativeWords.some((w) => w.startsWith(tok))) s += 2;
+      else if (tok.length >= 4 && narrativeWords.some((w) => fuzzyEq(tok, w))) s += 2;
     }
     if (s === 0 && qInfo.syns.length) {
-      const hay = `${tl} ${tagStr} ${dl} ${exl}`;
-      if (qInfo.syns.some((syn) => hay.includes(syn))) s += 3;
+      const hay = [...titleWords, ...allWords].join(' ');
+      if (qInfo.syns.some((syn) => (` ${hay} `).includes(` ${normalizeWords(syn).join(' ')} `))) s += 3;
     }
     if (s > 0) s += Math.min(3, (views || 0) / 80) + (verified ? 1 : 0);
     return s;
@@ -194,6 +203,9 @@
     const date = opts.date || '';
     const sort = opts.sort || 'relevance';
     const hasFilter = !!(cat || tech || state || orgType || status || funding || date);
+    const visibleProjectRows = visibleProjects(user);
+    const visibleProblemRows = visibleProblems(user);
+    const projectOwnerIds = new Set(visibleProjectRows.map((p) => p.ownerId));
 
     const makeItems = (id, label, icon, list) => {
       const filtered = list.filter((it) => {
@@ -216,7 +228,7 @@
       return { id, label, icon, items: filtered, topScore };
     };
 
-    const problems = makeItems('problems', 'Problems', 'circle-alert', visibleProblems(user).map((p) => {
+    const problems = makeItems('problems', 'Problems', 'circle-alert', visibleProblemRows.map((p) => {
       const tags = [...(p.requiredTechnology || []), ...(p.requiredSkills || [])];
       const org = p.organizationId ? PG.org(p.organizationId) : null;
       return {
@@ -229,7 +241,7 @@
       };
     }));
 
-    const projects = makeItems('projects', 'Projects', 'lightbulb', visibleProjects(user).map((p) => {
+    const projects = makeItems('projects', 'Projects', 'lightbulb', visibleProjectRows.map((p) => {
       const tags = p.technology || [];
       const hasSp = S.count('sponsorship_applications', (a) => a.projectId === p.id && ['Active', 'Approved'].includes(a.status)) > 0;
       return {
@@ -277,46 +289,76 @@
       };
     }));
 
-    const pubProjects = visibleProjects(user);
-    const peopleRows = S.filter('users', (u) => u.status === 'active' && (u.consentContact || pubProjects.some((p) => p.ownerId === u.id) || u.roles.includes('mentor'))).map((u) => {
-      const isMentor = u.roles.includes('mentor') || /mentor/i.test(u.category || '');
-      const uPrj = pubProjects.find((p) => p.ownerId === u.id);
+    const peopleRows = S.filter('users', (u) => {
+      const roles = u.roles || [];
+      const categoryPerson = /innovator|researcher|student|developer|entrepreneur|scientist|engineer/i.test(u.category || '');
+      const isMentor = roles.includes('mentor') || /mentor|expert/i.test(u.category || '');
+      const individual = isMentor || categoryPerson || roles.some((r) => ['innovator', 'researcher', 'student', 'developer', 'entrepreneur'].includes(r));
+      const internalAccount = roles.some((r) => ['admin', 'moderator'].includes(r));
+      return u.status === 'active' && individual && !internalAccount &&
+        (u.consentContact || projectOwnerIds.has(u.id) || isMentor);
+    }).map((u) => {
+      const isMentor = (u.roles || []).includes('mentor') || /mentor|expert/i.test(u.category || '');
+      const uPrj = visibleProjectRows.find((p) => p.ownerId === u.id);
       const href = uPrj ? '/projects/' + uPrj.id : (user && A.can('talent.view') ? '/support-talent?q=' + encodeURIComponent(u.name) : '/explore');
       return {
-        id: u.id, kind: isMentor ? 'Mentors & Experts' : 'Innovators', title: u.name,
+        id: u.id, kind: isMentor ? 'Mentors & Experts' : 'Innovators & Researchers', isMentor, title: u.name,
         desc: U.truncate(u.bio || `${u.category}${u.institution ? ' at ' + u.institution : ''}`, 170),
         cats: u.interests || [], tags: [...(u.skills || []), ...(u.interests || []).map((c) => PG.catName(c))],
+        skills: u.skills || [],
         location: [u.city, u.state].filter(Boolean).join(', '), contributor: u.institution || u.category,
         status: isMentor ? 'Mentor' : 'Innovator', date: u.createdAt, href,
         score: scoreItem(qInfo, { title: u.name, desc: `${u.bio || ''} ${u.category} ${u.institution || ''}`, tags: [...(u.skills || []), ...(u.interests || []).map((c) => PG.catName(c)), isMentor ? 'mentor expert' : 'innovator'], extra: `${u.city || ''} ${u.state || ''}` }),
       };
     });
-    const people = makeItems('people', 'Innovators & Mentors', 'users', peopleRows);
+    const people = makeItems('people', 'Innovators & Researchers', 'users', peopleRows.filter((u) => !u.isMentor));
+    const mentors = makeItems('mentors', 'Mentors & Experts', 'graduation-cap', peopleRows.filter((u) => u.isMentor));
 
     const techMap = new Map();
-    const addTech = (name, refCat) => { const k = String(name || '').trim(); if (!k) return; if (!techMap.has(k)) techMap.set(k, { name: k, count: 0, cats: new Set() }); const e = techMap.get(k); e.count++; if (refCat) e.cats.add(refCat); };
-    visibleProjects(user).forEach((p) => (p.technology || []).forEach((x) => addTech(x, p.category)));
-    visibleProblems(user).forEach((p) => (p.requiredTechnology || []).forEach((x) => addTech(x, p.category)));
+    const addTech = (name, refCat, href) => {
+      const k = String(name || '').trim();
+      if (!k) return;
+      if (!techMap.has(k)) techMap.set(k, { name: k, count: 0, cats: new Set(), href });
+      const e = techMap.get(k);
+      e.count++;
+      if (refCat) e.cats.add(refCat);
+      if (!e.href && href) e.href = href;
+    };
+    visibleProjectRows.forEach((p) => (p.technology || []).forEach((x) => addTech(x, p.category, '/projects/' + p.id)));
+    visibleProblemRows.forEach((p) => {
+      (p.requiredTechnology || []).forEach((x) => addTech(x, p.category, '/problems/' + p.id));
+      (p.requiredSkills || []).forEach((x) => addTech(x, p.category, '/problems/' + p.id));
+    });
+    peopleRows.forEach((person) => {
+      const project = visibleProjectRows.find((p) => p.ownerId === person.id);
+      (person.skills || []).forEach((x) => addTech(x, (person.cats || [])[0], project ? '/projects/' + project.id : ''));
+    });
     const techItems = makeItems('tech', 'Technologies & Skills', 'cpu', [...techMap.values()].map((x) => ({
       id: 'TECH-' + x.name, kind: 'Technologies & Skills', title: x.name,
-      desc: `Used across ${x.count} project(s) and problem statement(s) on IRL.`,
+      desc: `Found in ${x.count} project, problem, or member profile record${x.count === 1 ? '' : 's'} on IRL.`,
       cats: [...x.cats], tags: [x.name, ...[...x.cats].map((c) => PG.catName(c))],
       status: `${x.count} record${x.count === 1 ? '' : 's'}`, views: x.count,
-      href: '/explore?tech=' + encodeURIComponent(x.name),
+      href: x.href || '/search?q=' + encodeURIComponent(x.name) + '&type=tech',
       score: scoreItem(qInfo, { title: x.name, tags: [x.name, ...[...x.cats].map((c) => PG.catName(c))] }),
     })));
 
-    const news = makeItems('news', 'News & Shorts', 'newspaper', S.filter('posts', (p) => !p.deletedAt && p.status === 'Published' && p.type !== 'research').map((p) => ({
+    const eventItems = makeItems('events', 'Events & Challenges', 'calendar-days', S.filter('posts', (p) => !p.deletedAt && p.status === 'Published' && EVENT_TYPES.has(String(p.type || '').toLowerCase())).map((p) => ({
+      id: p.id, kind: 'Events & Challenges', title: p.title, desc: U.truncate(p.summary || p.body || '', 170),
+      cat: p.category, tags: [PG.catName(p.category), p.type], contributor: PG.userName(p.authorId),
+      status: p.type, views: p.views || 0, date: p.publishedAt || p.createdAt, href: '/news/' + p.id,
+      score: scoreItem(qInfo, { title: p.title, desc: `${p.summary || ''} ${p.body || ''}`, tags: [PG.catName(p.category), p.type], extra: PG.userName(p.authorId), views: p.views }),
+    })));
+    const news = makeItems('news', 'News & Shorts', 'newspaper', S.filter('posts', (p) => !p.deletedAt && p.status === 'Published' && p.type !== 'research' && !EVENT_TYPES.has(String(p.type || '').toLowerCase())).map((p) => ({
       id: p.id, kind: 'News & Shorts', title: p.title, desc: U.truncate(p.summary || p.body || '', 170),
       cat: p.category, tags: [PG.catName(p.category), p.type], contributor: PG.userName(p.authorId),
       status: p.type, views: p.views || 0, date: p.publishedAt || p.createdAt, href: '/news/' + p.id,
       score: scoreItem(qInfo, { title: p.title, desc: `${p.summary || ''} ${p.body || ''}`, tags: [PG.catName(p.category), p.type], extra: PG.userName(p.authorId), views: p.views }),
     })));
 
-    const groups = [projects, problems, research, orgs, fundingItems, people, techItems, news];
+    const groups = [projects, problems, research, orgs, fundingItems, people, mentors, techItems, eventItems, news];
     if (qInfo.ql) groups.sort((a, b) => (b.topScore - a.topScore) || (b.items.length - a.items.length));
     const total = groups.reduce((s, g) => s + g.items.length, 0);
-    return { qInfo, groups, total, hasFilter };
+    return { qInfo, groups, total, hasFilter, techOptions: [...techMap.values()].map((x) => x.name).sort() };
   };
 
   const highlight = (qInfo, s) => {
@@ -383,15 +425,15 @@
     const q = String(query.q || '').trim();
     const type = query.type || 'all';
     const cat = query.cat && T.get(query.cat).id === query.cat && query.cat !== 'default' ? query.cat : '';
-    const { qInfo, groups, total } = runSmartSearch(q, user, query);
+    const { qInfo, groups, total, techOptions } = runSmartSearch(q, user, query);
     const activeGroups = groups.filter((g) => type === 'all' || g.id === type);
     const typeTabs = [['all', 'All', total], ...groups.map((g) => [g.id, g.label, g.items.length])];
     const tabsHtml = typeTabs.map(([id, label, cnt]) => h`<a class="tab${(type === id || (id === 'all' && type === 'all')) ? ' on' : ''}" href="${R.href('/search', { ...query, type: id === 'all' ? null : id })}">${label}<span class="tab-count">${cnt}</span></a>`).join('');
 
-    const allTechs = [...new Set(visibleProjects(user).flatMap((p) => p.technology || []).concat(visibleProblems(user).flatMap((p) => p.requiredTechnology || [])))].sort();
+    const allTechs = techOptions;
     const filterBar = PG.filters(query, [
       { key: 'cat', label: 'Category', options: PG.catOptions() },
-      { key: 'tech', label: 'Technology', options: allTechs.map((x) => ({ value: x, label: x })) },
+      { key: 'tech', label: 'Technology or skill', options: allTechs.map((x) => ({ value: x, label: x })) },
       { key: 'state', label: 'Location (state)', options: PG.stateOptions(), more: true },
       { key: 'orgType', label: 'Organization type', options: PG.ORG_GROUPS.map((x) => ({ value: x, label: x })), more: true },
       { key: 'status', label: 'Status', options: PG.PROJECT_PUBLIC.concat(['Active', 'Verified']).map((x) => ({ value: x, label: x })), more: true },
@@ -419,7 +461,7 @@
       ? raw(h`<div class="glass empty"><div class="callout callout-info">${ic('globe', 18)}<div><b>No matching records were found in IRL for “${q}”.</b><div class="small">Try a suggested topic below, or search externally with Google in a new tab (your session stays private).</div></div></div><div class="chip-row" style="justify-content:center;margin:.75rem 0">${raw(suggestions.map((kw) => `<a class="chip" href="${R.href('/search', { q: kw })}">${kw}</a>`).join(''))}</div><a class="btn btn-soft" href="${'https://www.google.com/search?q=' + encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${ic('external-link', 16)}Search Google externally</a></div>`)
       : '';
 
-    const inner = PG.node(h`<div class="stack">${UI.pageHead({ title: q ? `Results for “${q}”` : 'Smart Global Search', sub: `${total} result${total === 1 ? '' : 's'} across problems, projects, research, organizations, funding, innovators, technologies and news${user ? '' : ' — sign in to include your private drafts'}.`, kicker: 'Global search', icon: 'search' })}<div data-smart-slot></div><div data-filter-slot></div><div class="tabs" role="tablist">${raw(tabsHtml)}</div>${raw(groupsHtml)}${externalFallback}</div>`);
+    const inner = PG.node(h`<div class="stack">${UI.pageHead({ title: q ? `Results for “${q}”` : 'Smart Global Search', sub: `${total} result${total === 1 ? '' : 's'} across problems, projects, research, organizations, funding, innovators, mentors, technologies, events and news${user ? '' : ' — sign in to include your private drafts'}.`, kicker: 'Global search', icon: 'search' })}<div data-smart-slot></div><div data-filter-slot></div><div class="tabs" role="tablist">${raw(tabsHtml)}</div>${raw(groupsHtml)}${externalFallback}</div>`);
     const smartBar = PG.smartSearchBar({
       id: 'big-q',
       large: true,

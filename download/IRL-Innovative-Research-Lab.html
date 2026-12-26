@@ -898,50 +898,6 @@ const A = IRL.auth = (() => {
     api.revokeAll(u.id); IRL.audit.log('auth.password_reset', 'Password reset — all sessions revoked', u.id);
     return { ok: true };
   };
-  api.loginWithGoogle = async ({ email, name, category = 'Innovator', remember = true } = {}) => {
-    const cleanEmail = String(email || '').trim().toLowerCase();
-    if (api.validateEmail(cleanEmail)) return { ok: false, error: 'Enter a valid Google email address.' };
-    let user = S.find('users', (u) => u.email.toLowerCase() === cleanEmail);
-    let created = false;
-    if (user) {
-      if (user.status === 'suspended') {
-        IRL.audit.log('auth.login_blocked', 'Suspended account (Google)', user.id);
-        return { ok: false, error: 'This account is suspended. Contact IRL support for help.' };
-      }
-      const patch = { lastLoginAt: U.nowISO() };
-      if (!user.verifiedEmail) patch.verifiedEmail = true;
-      if (!user.authProvider) patch.authProvider = 'google';
-      S.update('users', user.id, patch);
-      IRL.audit.log('auth.login_google', 'Signed in with Google', user.id);
-    } else {
-      if (S.setting('allowRegistration', true) !== true) {
-        return { ok: false, error: 'Registration is currently closed by the administrator.' };
-      }
-      const cleanName = String(name || '').trim() || cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      const cat = A.USER_CATEGORIES.includes(category) ? category : 'Innovator';
-      const salt = U.randomHex(16);
-      user = S.insert('users', {
-        __prefix: 'USR', name: cleanName, email: cleanEmail, phone: '', country: 'India', state: '', city: '',
-        category: cat, institution: '', interests: [], skills: [], bio: '', roles: [A.ROLE_BY_CATEGORY[cat] || 'innovator'],
-        orgId: null, status: 'active', verifiedEmail: true, consentContact: false, demo: false, authProvider: 'google',
-        salt, passwordHash: await C.pbkdf2Hex(U.randomToken(24), salt),
-      });
-      if (A.ORG_CATEGORIES.includes(cat)) {
-        const org = S.insert('organizations', {
-          __prefix: 'ORG', name: `${cleanName}'s organization`,
-          type: ({ 'Government Organization': 'Government department', 'Private Organization': 'Private company', NGO: 'NGO', University: 'University' })[cat],
-          description: 'Profile created via Google sign-in — complete it to request verification.', categories: [],
-          ownerId: user.id, verified: false, verificationStatus: 'not_requested', demo: false, listing: 'irl',
-        });
-        S.update('users', user.id, { orgId: org.id });
-      }
-      created = true;
-      IRL.audit.log('auth.register_google', `New ${cat} account via Google`, user.id);
-    }
-    const tokens = await api.grant(S.get('users', user.id), remember);
-    IRL.activity.record('login', user.id);
-    return { ok: true, created, user: S.get('users', user.id), ...tokens };
-  };
   api.updateProfile = (patch) => { const u = api.user(); if (!u) return null; const safe = {}; ['name', 'phone', 'state', 'city', 'country', 'institution', 'bio', 'interests', 'skills', 'consentContact', 'avatarColor'].forEach((k) => { if (patch[k] !== undefined) safe[k] = patch[k]; }); return S.update('users', u.id, safe); };
   api.changePassword = async (current, next) => {
     const u = api.user(); if (!u) return { ok: false, error: 'Not signed in.' };
@@ -3074,47 +3030,8 @@ const PG = IRL.pg = (() => {
   };
   const redirectIfSignedIn = (user) => { if (user) { R.go('/', {}, { replace: true }); return true; } return false; };
   const termsLabel = raw('I accept the <a href="#/terms" target="_blank">Terms and Conditions</a> and the <a href="#/privacy" target="_blank">Privacy Policy</a>');
-  const openGoogleModal = (next = '/') => {
-    const accounts = S.filter('users', (u) => u.status === 'active').slice(0, 6);
-    const F = UI.form([
-      { name: 'email', label: 'Google email', type: 'email', required: true, placeholder: 'you@gmail.com', autocomplete: 'email' },
-      { name: 'name', label: 'Full name (for new accounts)', placeholder: 'Optional if you already have an account' },
-      { name: 'category', label: 'Account category (for new accounts)', type: 'select', options: A.USER_CATEGORIES.map((c) => ({ value: c, label: c })), value: 'Innovator', span: true },
-    ], { cols: 2 });
-    const finish = async (payload, errEl) => {
-      const r = await A.loginWithGoogle(payload);
-      if (!r.ok) { if (errEl) F.setError('email', r.error); else IRL.toast.err(r.error); return false; }
-      UI.closeAllModals();
-      IRL.layout.refreshChrome();
-      IRL.toast.ok(r.created ? `Welcome to IRL, ${r.user.name.split(' ')[0]}` : `Signed in with Google as ${r.user.name.split(' ')[0]}`);
-      R.go(next || '/');
-      return true;
-    };
-    const picker = accounts.map((u) => UI.listRow({
-      icon: 'chrome',
-      title: u.name,
-      sub: `${u.email} · ${u.roles.map((r) => A.ROLE_LABELS[r] || r).join(', ')}`,
-      onClick: () => finish({ email: u.email, name: u.name }),
-    }).__raw).join('');
-    const body = PG.node(h`<div class="stack">
-      <div class="callout callout-info">${ic('info', 16)}<div><b>Demo Google Sign-In.</b> Choose an account below or enter any Google email to sign in or create an account locally.</div></div>
-      ${accounts.length ? raw(h`<div><div class="small muted" style="margin-bottom:.4rem">Choose an account</div><div class="list">${raw(picker)}</div></div>`) : ''}
-      <div><div class="small muted" style="margin-bottom:.4rem">Or continue with another Google email</div><div class="form-host"></div></div>
-    </div>`);
-    body.querySelector('.form-host').replaceWith(F.el);
-    const submitAct = UI.act(() => F.submit());
-    const m = UI.modal({
-      title: 'Continue with Google',
-      wide: true,
-      body,
-      actions: UI.btn({ label: 'Cancel', variant: 'ghost', onClick: () => m.close() }).__raw + UI.btn({ label: 'Continue with Google', icon: 'chrome', attrs: `data-act="${submitAct}" id="google-submit"` }).__raw,
-    });
-    F.onSubmit(async (v) => {
-      const btn = document.getElementById('google-submit');
-      if (btn) btn.disabled = true;
-      const ok = await finish({ email: v.email, name: v.name, category: v.category }, true);
-      if (!ok && btn && btn.isConnected) btn.disabled = false;
-    });
+  const showGoogleSignInUnavailable = () => {
+    IRL.toast.err('Google sign-in is unavailable because real Google OAuth is not configured for this app. No account was signed in or created. Use your IRL email and password instead.');
   };
 
   /* ================= landing ================= */
@@ -3150,7 +3067,7 @@ const PG = IRL.pg = (() => {
       const pub = S.filter('organizations', (o) => !o.deletedAt).slice(0, 6);
       const root = PG.page(h`<div class="landing"><div data-hero-slot></div>
         <section class="landing-section" style="padding-bottom:0"><div class="landing-inner" data-landing-search></div></section>
-        <section class="landing-section"><div class="section-head"><div><h2>Choose a focus area — the whole workspace changes with it</h2><div class="small muted">Each category has its own wallpaper, accent colour and particles. Pick one and the theme follows you across every page; switch any time from the top bar without reloading.</div></div></div><div class="cat-strip" data-strip></div></section>
+        <section class="landing-section"><div class="section-head"><div><h2>Choose a focus area — the whole workspace changes with it</h2><div class="small muted">Each category has its own wallpaper, accent colour and particles. Pick one and the theme follows you across every page; switch any time from the top bar without reloading. Swipe or use the arrows to browse more.</div></div><div class="cat-strip-controls" aria-label="Focus area carousel controls"><button type="button" class="icon-btn" data-cat-scroll="-1" aria-label="Previous focus areas">${ic('chevron-left', 18)}</button><button type="button" class="icon-btn" data-cat-scroll="1" aria-label="Next focus areas">${ic('chevron-right', 18)}</button></div></div><div class="cat-strip" data-strip aria-label="Focus areas"></div></section>
         <section class="landing-section"><div class="landing-grid"><div><span class="pill pill-accent">Our mission</span><h2>Practical ideas, tested and implemented</h2><p>IRL exists to move useful ideas out of notebooks and into villages, wards, farms, clinics and classrooms. Members identify a concrete problem, build a documented solution and connect with the government bodies, companies, universities and sponsors who can help it scale.</p><p>Every project keeps its evidence with it: test results, documents, reviews, versions and measured impact, so an organization can judge it on facts rather than a pitch.</p><p class="small muted">IRL is an independent platform, not an official government portal. Listings of public bodies use public information only and do not mean that they participate in IRL.</p></div><div class="cards cards-2">${raw(steps.map((s, k) => h`<div class="card-simple"><span class="card-num">${k + 1}</span>${ic(s[0], 22)}<h3>${s[1]}</h3><p>${s[2]}</p></div>`).join(''))}</div></div></section>
         <section class="landing-section"><div class="section-head"><div><h2>Featured innovations</h2><div class="small muted">Published projects from the Innovation Hub</div></div>${raw(UI.btn({ label: 'See all', href: '/explore', variant: 'ghost', size: 'sm', icon: 'arrow-right' }))}</div><div class="cards cards-3">${raw(featured.join(''))}</div></section>
         <section class="landing-section"><div class="section-head"><div><h2>Who IRL is for</h2></div></div><div class="who-grid">${raw(who.map((w) => h`<span class="chip-static">${w}</span>`).join(''))}</div></section>
@@ -3159,6 +3076,9 @@ const PG = IRL.pg = (() => {
         <footer class="landing-footer"><div><b>IRL – Innovative Research Lab</b><p class="small muted">An independent innovation platform. Not an official government portal.</p></div><nav><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/help">Help</a><a href="#/organizations">Organizations</a><a href="#/news">News</a></nav></footer>
       </div>`, 'landing-wrap');
       PG.lazy(root); root.querySelector('[data-hero-slot]').replaceWith(hero); root.querySelector('[data-landing-search]').appendChild(PG.smartSearchBar({ id: 'landing-smart-search', large: true, placeholder: 'Search problems, projects, research, technologies, organizations, funding…' })); root.querySelector('[data-strip]').replaceWith(strip);
+      root.querySelectorAll('[data-cat-scroll]').forEach((button) => button.addEventListener('click', () => {
+        strip.scrollBy({ left: Number(button.dataset.catScroll) * strip.clientWidth * .85, behavior: T.reducedMotion() ? 'auto' : 'smooth' });
+      }));
       return root;
     } });
 
@@ -3172,7 +3092,7 @@ const PG = IRL.pg = (() => {
       { name: 'remember', type: 'checkbox', label: 'Keep me signed in on this device' },
     ], { values: { email: query.email || '', remember: false }, cols: 1 });
     const submitAct = UI.act(() => F.submit());
-    const actions = h`<div class="auth-actions">${UI.btn({ label: 'Sign in', icon: 'log-in', type: 'button', attrs: `data-act="${submitAct}" id="login-submit"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: () => openGoogleModal(next) })}</div>`;
+    const actions = h`<div class="auth-actions">${UI.btn({ label: 'Sign in', icon: 'log-in', type: 'button', attrs: `data-act="${submitAct}" id="login-submit"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: showGoogleSignInUnavailable })}</div>`;
     F.onSubmit(async (v) => {
       const submit = document.getElementById('login-submit');
       if (submit) { submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.textContent = 'Signing in…'; }
@@ -3227,7 +3147,7 @@ const PG = IRL.pg = (() => {
       IRL.layout.refreshChrome(); IRL.toast.ok('Account created — verify your email to continue.');
       R.go('/verify', { next: '/' });
     });
-    const actions = h`<div class="form-actions">${UI.btn({ label: 'Create account', icon: 'user-plus', type: 'button', attrs: `data-act="${submitAct}"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: () => openGoogleModal('/') })}</div>`;
+    const actions = h`<div class="form-actions">${UI.btn({ label: 'Create account', icon: 'user-plus', type: 'button', attrs: `data-act="${submitAct}"` })}${UI.btn({ label: 'Continue with Google', icon: 'chrome', variant: 'soft', type: 'button', onClick: showGoogleSignInUnavailable })}</div>`;
     const wrap = authShell({ title: 'Sign up for free', sub: 'Join as a student, innovator, researcher, organization, mentor or sponsor.', form: F.el, foot: h`<span>Already have an account?</span><a href="#/login">Log in</a>`, bullets: ['Eleven user categories with role-based dashboards', 'Email verification and secure password hashing', 'Private documents stay private to you and your team'], wide: true });
     wrap.querySelector('.auth-form').appendChild(PG.node(actions));
     return wrap;
@@ -3422,7 +3342,12 @@ const PG = IRL.pg = (() => {
     education: ['literacy', 'school', 'student', 'learning', 'teaching'],
     wildlife: ['forest', 'elephant', 'animal', 'biodiversity', 'habitat'],
     climate: ['warming', 'carbon', 'emission', 'flood', 'drought', 'coastal'],
+    hackathon: ['event', 'challenge', 'competition', 'workshop'],
+    challenge: ['event', 'hackathon', 'competition'],
   };
+  const EVENT_TYPES = new Set(['event', 'challenge', 'competition', 'hackathon', 'workshop', 'conference']);
+  const normalizeWords = (text) => String(text || '').toLowerCase().normalize('NFKD')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
   const fuzzyEq = (a, b) => {
     if (a === b) return true;
     const la = a.length, lb = b.length;
@@ -3444,37 +3369,41 @@ const PG = IRL.pg = (() => {
   };
   const expandQuery = (q) => {
     const ql = String(q || '').trim().toLowerCase();
-    const rawTokens = ql.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
-    const words = U.words(ql);
-    const tokens = words.length ? words : rawTokens.filter((w) => w.length >= 2);
+    const words = normalizeWords(ql);
+    const tokens = U.words(ql);
+    const scoredTokens = tokens.length ? tokens : words.filter((w) => w.length >= 2);
     const syns = new Set();
-    tokens.forEach((w) => (SYNONYMS[w] || []).forEach((s) => syns.add(s)));
-    return { ql, tokens, syns: [...syns] };
+    scoredTokens.forEach((w) => (SYNONYMS[w] || []).forEach((s) => syns.add(s)));
+    return { ql, tokens: scoredTokens, syns: [...syns] };
   };
   const scoreItem = (qInfo, { title = '', desc = '', tags = [], extra = '', views = 0, verified = false }) => {
     if (!qInfo.ql) return 1;
-    const tl = String(title).toLowerCase();
-    const dl = String(desc).toLowerCase();
-    const tagStr = tags.join(' ').toLowerCase();
-    const exl = String(extra).toLowerCase();
-    const titleWords = tl.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
-    const allWords = `${dl} ${tagStr} ${exl}`.normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+    const titleWords = normalizeWords(title);
+    const titleText = titleWords.join(' ');
+    const descWords = normalizeWords(desc);
+    const tagWords = normalizeWords(tags.join(' '));
+    const extraWords = normalizeWords(extra);
+    const narrativeWords = [...descWords, ...extraWords];
+    const allWords = [...descWords, ...tagWords, ...extraWords];
+    const queryText = normalizeWords(qInfo.ql).join(' ');
     let s = 0;
-    if (tl === qInfo.ql) s += 40;
-    else if (tl.startsWith(qInfo.ql)) s += 24;
-    else if (tl.includes(qInfo.ql)) s += 16;
+    if (titleText === queryText) s += 40;
+    else if (queryText.length >= 3 && titleText.startsWith(queryText)) s += 24;
+    else if (queryText.length >= 3 && (` ${titleText} `).includes(` ${queryText} `)) s += 16;
     for (const tok of qInfo.tokens) {
-      let matched = false;
-      if (titleWords.includes(tok)) { s += 12; matched = true; }
-      else if (titleWords.some((w) => w.startsWith(tok))) { s += 7; matched = true; }
-      else if (titleWords.some((w) => fuzzyEq(tok, w))) { s += 4; matched = true; }
-      if (tagStr.includes(tok)) { s += 6; matched = true; }
-      else if (dl.includes(tok) || exl.includes(tok)) { s += 3; matched = true; }
-      else if (!matched && allWords.some((w) => w.startsWith(tok) || fuzzyEq(tok, w))) { s += 2; matched = true; }
+      if (titleWords.includes(tok)) s += 12;
+      else if (tok.length >= 3 && titleWords.some((w) => w.startsWith(tok))) s += 7;
+      else if (tok.length >= 4 && titleWords.some((w) => fuzzyEq(tok, w))) s += 4;
+      if (tagWords.includes(tok)) s += 6;
+      else if (tok.length >= 3 && tagWords.some((w) => w.startsWith(tok))) s += 3;
+      else if (tok.length >= 4 && tagWords.some((w) => fuzzyEq(tok, w))) s += 2;
+      if (narrativeWords.includes(tok)) s += 3;
+      else if (tok.length >= 3 && narrativeWords.some((w) => w.startsWith(tok))) s += 2;
+      else if (tok.length >= 4 && narrativeWords.some((w) => fuzzyEq(tok, w))) s += 2;
     }
     if (s === 0 && qInfo.syns.length) {
-      const hay = `${tl} ${tagStr} ${dl} ${exl}`;
-      if (qInfo.syns.some((syn) => hay.includes(syn))) s += 3;
+      const hay = [...titleWords, ...allWords].join(' ');
+      if (qInfo.syns.some((syn) => (` ${hay} `).includes(` ${normalizeWords(syn).join(' ')} `))) s += 3;
     }
     if (s > 0) s += Math.min(3, (views || 0) / 80) + (verified ? 1 : 0);
     return s;
@@ -3492,6 +3421,9 @@ const PG = IRL.pg = (() => {
     const date = opts.date || '';
     const sort = opts.sort || 'relevance';
     const hasFilter = !!(cat || tech || state || orgType || status || funding || date);
+    const visibleProjectRows = visibleProjects(user);
+    const visibleProblemRows = visibleProblems(user);
+    const projectOwnerIds = new Set(visibleProjectRows.map((p) => p.ownerId));
 
     const makeItems = (id, label, icon, list) => {
       const filtered = list.filter((it) => {
@@ -3514,7 +3446,7 @@ const PG = IRL.pg = (() => {
       return { id, label, icon, items: filtered, topScore };
     };
 
-    const problems = makeItems('problems', 'Problems', 'circle-alert', visibleProblems(user).map((p) => {
+    const problems = makeItems('problems', 'Problems', 'circle-alert', visibleProblemRows.map((p) => {
       const tags = [...(p.requiredTechnology || []), ...(p.requiredSkills || [])];
       const org = p.organizationId ? PG.org(p.organizationId) : null;
       return {
@@ -3527,7 +3459,7 @@ const PG = IRL.pg = (() => {
       };
     }));
 
-    const projects = makeItems('projects', 'Projects', 'lightbulb', visibleProjects(user).map((p) => {
+    const projects = makeItems('projects', 'Projects', 'lightbulb', visibleProjectRows.map((p) => {
       const tags = p.technology || [];
       const hasSp = S.count('sponsorship_applications', (a) => a.projectId === p.id && ['Active', 'Approved'].includes(a.status)) > 0;
       return {
@@ -3575,46 +3507,76 @@ const PG = IRL.pg = (() => {
       };
     }));
 
-    const pubProjects = visibleProjects(user);
-    const peopleRows = S.filter('users', (u) => u.status === 'active' && (u.consentContact || pubProjects.some((p) => p.ownerId === u.id) || u.roles.includes('mentor'))).map((u) => {
-      const isMentor = u.roles.includes('mentor') || /mentor/i.test(u.category || '');
-      const uPrj = pubProjects.find((p) => p.ownerId === u.id);
+    const peopleRows = S.filter('users', (u) => {
+      const roles = u.roles || [];
+      const categoryPerson = /innovator|researcher|student|developer|entrepreneur|scientist|engineer/i.test(u.category || '');
+      const isMentor = roles.includes('mentor') || /mentor|expert/i.test(u.category || '');
+      const individual = isMentor || categoryPerson || roles.some((r) => ['innovator', 'researcher', 'student', 'developer', 'entrepreneur'].includes(r));
+      const internalAccount = roles.some((r) => ['admin', 'moderator'].includes(r));
+      return u.status === 'active' && individual && !internalAccount &&
+        (u.consentContact || projectOwnerIds.has(u.id) || isMentor);
+    }).map((u) => {
+      const isMentor = (u.roles || []).includes('mentor') || /mentor|expert/i.test(u.category || '');
+      const uPrj = visibleProjectRows.find((p) => p.ownerId === u.id);
       const href = uPrj ? '/projects/' + uPrj.id : (user && A.can('talent.view') ? '/support-talent?q=' + encodeURIComponent(u.name) : '/explore');
       return {
-        id: u.id, kind: isMentor ? 'Mentors & Experts' : 'Innovators', title: u.name,
+        id: u.id, kind: isMentor ? 'Mentors & Experts' : 'Innovators & Researchers', isMentor, title: u.name,
         desc: U.truncate(u.bio || `${u.category}${u.institution ? ' at ' + u.institution : ''}`, 170),
         cats: u.interests || [], tags: [...(u.skills || []), ...(u.interests || []).map((c) => PG.catName(c))],
+        skills: u.skills || [],
         location: [u.city, u.state].filter(Boolean).join(', '), contributor: u.institution || u.category,
         status: isMentor ? 'Mentor' : 'Innovator', date: u.createdAt, href,
         score: scoreItem(qInfo, { title: u.name, desc: `${u.bio || ''} ${u.category} ${u.institution || ''}`, tags: [...(u.skills || []), ...(u.interests || []).map((c) => PG.catName(c)), isMentor ? 'mentor expert' : 'innovator'], extra: `${u.city || ''} ${u.state || ''}` }),
       };
     });
-    const people = makeItems('people', 'Innovators & Mentors', 'users', peopleRows);
+    const people = makeItems('people', 'Innovators & Researchers', 'users', peopleRows.filter((u) => !u.isMentor));
+    const mentors = makeItems('mentors', 'Mentors & Experts', 'graduation-cap', peopleRows.filter((u) => u.isMentor));
 
     const techMap = new Map();
-    const addTech = (name, refCat) => { const k = String(name || '').trim(); if (!k) return; if (!techMap.has(k)) techMap.set(k, { name: k, count: 0, cats: new Set() }); const e = techMap.get(k); e.count++; if (refCat) e.cats.add(refCat); };
-    visibleProjects(user).forEach((p) => (p.technology || []).forEach((x) => addTech(x, p.category)));
-    visibleProblems(user).forEach((p) => (p.requiredTechnology || []).forEach((x) => addTech(x, p.category)));
+    const addTech = (name, refCat, href) => {
+      const k = String(name || '').trim();
+      if (!k) return;
+      if (!techMap.has(k)) techMap.set(k, { name: k, count: 0, cats: new Set(), href });
+      const e = techMap.get(k);
+      e.count++;
+      if (refCat) e.cats.add(refCat);
+      if (!e.href && href) e.href = href;
+    };
+    visibleProjectRows.forEach((p) => (p.technology || []).forEach((x) => addTech(x, p.category, '/projects/' + p.id)));
+    visibleProblemRows.forEach((p) => {
+      (p.requiredTechnology || []).forEach((x) => addTech(x, p.category, '/problems/' + p.id));
+      (p.requiredSkills || []).forEach((x) => addTech(x, p.category, '/problems/' + p.id));
+    });
+    peopleRows.forEach((person) => {
+      const project = visibleProjectRows.find((p) => p.ownerId === person.id);
+      (person.skills || []).forEach((x) => addTech(x, (person.cats || [])[0], project ? '/projects/' + project.id : ''));
+    });
     const techItems = makeItems('tech', 'Technologies & Skills', 'cpu', [...techMap.values()].map((x) => ({
       id: 'TECH-' + x.name, kind: 'Technologies & Skills', title: x.name,
-      desc: `Used across ${x.count} project(s) and problem statement(s) on IRL.`,
+      desc: `Found in ${x.count} project, problem, or member profile record${x.count === 1 ? '' : 's'} on IRL.`,
       cats: [...x.cats], tags: [x.name, ...[...x.cats].map((c) => PG.catName(c))],
       status: `${x.count} record${x.count === 1 ? '' : 's'}`, views: x.count,
-      href: '/explore?tech=' + encodeURIComponent(x.name),
+      href: x.href || '/search?q=' + encodeURIComponent(x.name) + '&type=tech',
       score: scoreItem(qInfo, { title: x.name, tags: [x.name, ...[...x.cats].map((c) => PG.catName(c))] }),
     })));
 
-    const news = makeItems('news', 'News & Shorts', 'newspaper', S.filter('posts', (p) => !p.deletedAt && p.status === 'Published' && p.type !== 'research').map((p) => ({
+    const eventItems = makeItems('events', 'Events & Challenges', 'calendar-days', S.filter('posts', (p) => !p.deletedAt && p.status === 'Published' && EVENT_TYPES.has(String(p.type || '').toLowerCase())).map((p) => ({
+      id: p.id, kind: 'Events & Challenges', title: p.title, desc: U.truncate(p.summary || p.body || '', 170),
+      cat: p.category, tags: [PG.catName(p.category), p.type], contributor: PG.userName(p.authorId),
+      status: p.type, views: p.views || 0, date: p.publishedAt || p.createdAt, href: '/news/' + p.id,
+      score: scoreItem(qInfo, { title: p.title, desc: `${p.summary || ''} ${p.body || ''}`, tags: [PG.catName(p.category), p.type], extra: PG.userName(p.authorId), views: p.views }),
+    })));
+    const news = makeItems('news', 'News & Shorts', 'newspaper', S.filter('posts', (p) => !p.deletedAt && p.status === 'Published' && p.type !== 'research' && !EVENT_TYPES.has(String(p.type || '').toLowerCase())).map((p) => ({
       id: p.id, kind: 'News & Shorts', title: p.title, desc: U.truncate(p.summary || p.body || '', 170),
       cat: p.category, tags: [PG.catName(p.category), p.type], contributor: PG.userName(p.authorId),
       status: p.type, views: p.views || 0, date: p.publishedAt || p.createdAt, href: '/news/' + p.id,
       score: scoreItem(qInfo, { title: p.title, desc: `${p.summary || ''} ${p.body || ''}`, tags: [PG.catName(p.category), p.type], extra: PG.userName(p.authorId), views: p.views }),
     })));
 
-    const groups = [projects, problems, research, orgs, fundingItems, people, techItems, news];
+    const groups = [projects, problems, research, orgs, fundingItems, people, mentors, techItems, eventItems, news];
     if (qInfo.ql) groups.sort((a, b) => (b.topScore - a.topScore) || (b.items.length - a.items.length));
     const total = groups.reduce((s, g) => s + g.items.length, 0);
-    return { qInfo, groups, total, hasFilter };
+    return { qInfo, groups, total, hasFilter, techOptions: [...techMap.values()].map((x) => x.name).sort() };
   };
 
   const highlight = (qInfo, s) => {
@@ -3681,15 +3643,15 @@ const PG = IRL.pg = (() => {
     const q = String(query.q || '').trim();
     const type = query.type || 'all';
     const cat = query.cat && T.get(query.cat).id === query.cat && query.cat !== 'default' ? query.cat : '';
-    const { qInfo, groups, total } = runSmartSearch(q, user, query);
+    const { qInfo, groups, total, techOptions } = runSmartSearch(q, user, query);
     const activeGroups = groups.filter((g) => type === 'all' || g.id === type);
     const typeTabs = [['all', 'All', total], ...groups.map((g) => [g.id, g.label, g.items.length])];
     const tabsHtml = typeTabs.map(([id, label, cnt]) => h`<a class="tab${(type === id || (id === 'all' && type === 'all')) ? ' on' : ''}" href="${R.href('/search', { ...query, type: id === 'all' ? null : id })}">${label}<span class="tab-count">${cnt}</span></a>`).join('');
 
-    const allTechs = [...new Set(visibleProjects(user).flatMap((p) => p.technology || []).concat(visibleProblems(user).flatMap((p) => p.requiredTechnology || [])))].sort();
+    const allTechs = techOptions;
     const filterBar = PG.filters(query, [
       { key: 'cat', label: 'Category', options: PG.catOptions() },
-      { key: 'tech', label: 'Technology', options: allTechs.map((x) => ({ value: x, label: x })) },
+      { key: 'tech', label: 'Technology or skill', options: allTechs.map((x) => ({ value: x, label: x })) },
       { key: 'state', label: 'Location (state)', options: PG.stateOptions(), more: true },
       { key: 'orgType', label: 'Organization type', options: PG.ORG_GROUPS.map((x) => ({ value: x, label: x })), more: true },
       { key: 'status', label: 'Status', options: PG.PROJECT_PUBLIC.concat(['Active', 'Verified']).map((x) => ({ value: x, label: x })), more: true },
@@ -3717,7 +3679,7 @@ const PG = IRL.pg = (() => {
       ? raw(h`<div class="glass empty"><div class="callout callout-info">${ic('globe', 18)}<div><b>No matching records were found in IRL for “${q}”.</b><div class="small">Try a suggested topic below, or search externally with Google in a new tab (your session stays private).</div></div></div><div class="chip-row" style="justify-content:center;margin:.75rem 0">${raw(suggestions.map((kw) => `<a class="chip" href="${R.href('/search', { q: kw })}">${kw}</a>`).join(''))}</div><a class="btn btn-soft" href="${'https://www.google.com/search?q=' + encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">${ic('external-link', 16)}Search Google externally</a></div>`)
       : '';
 
-    const inner = PG.node(h`<div class="stack">${UI.pageHead({ title: q ? `Results for “${q}”` : 'Smart Global Search', sub: `${total} result${total === 1 ? '' : 's'} across problems, projects, research, organizations, funding, innovators, technologies and news${user ? '' : ' — sign in to include your private drafts'}.`, kicker: 'Global search', icon: 'search' })}<div data-smart-slot></div><div data-filter-slot></div><div class="tabs" role="tablist">${raw(tabsHtml)}</div>${raw(groupsHtml)}${externalFallback}</div>`);
+    const inner = PG.node(h`<div class="stack">${UI.pageHead({ title: q ? `Results for “${q}”` : 'Smart Global Search', sub: `${total} result${total === 1 ? '' : 's'} across problems, projects, research, organizations, funding, innovators, mentors, technologies, events and news${user ? '' : ' — sign in to include your private drafts'}.`, kicker: 'Global search', icon: 'search' })}<div data-smart-slot></div><div data-filter-slot></div><div class="tabs" role="tablist">${raw(tabsHtml)}</div>${raw(groupsHtml)}${externalFallback}</div>`);
     const smartBar = PG.smartSearchBar({
       id: 'big-q',
       large: true,
@@ -6374,8 +6336,9 @@ html[data-mode="light"] .pill-info{color:#1d4ed8}
 .form-host{display:block}
 
 /* category strip + landing blocks */
-.cat-strip{display:flex;gap:.55rem;overflow-x:auto;padding:.35rem .1rem .6rem;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.cat-strip .cat-tile{flex:0 0 152px;scroll-snap-align:start}
+.cat-strip-controls{display:flex;flex:0 0 auto;gap:.4rem}
+.cat-strip{display:flex;gap:.75rem;overflow-x:auto;padding:.35rem .1rem .75rem;scroll-snap-type:x mandatory;scrollbar-width:thin;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.cat-strip .cat-card{flex:0 0 min(360px,calc((100% - 1.5rem)/3));min-width:0;scroll-snap-align:start}
 .landing-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;min-height:clamp(380px,58vh,640px);border-radius:var(--radius);border:1px solid var(--glass-brd);color:#fff;margin-bottom:clamp(1rem,2vw,1.75rem)}
 .landing-hero .landing-inner,.landing-hero .hero-inner{position:relative;z-index:2;padding:clamp(1.25rem,4vw,3rem);max-width:760px}
 .landing-hero h1{font-size:clamp(1.9rem,5.2vw,3.6rem);line-height:1.06;margin:0 0 .7rem;max-width:18ch}
@@ -6473,6 +6436,8 @@ html[data-mode="dark"] .auth-wrap.auth-minimal{background:linear-gradient(145deg
 /* small screens */
 @media (max-width:960px){.cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
+  .cat-strip .cat-card{flex-basis:calc((100% - .75rem)/2)}
+  .cat-strip-controls .icon-btn{width:42px;height:42px}
   .cards-2,.cards-3,.dash-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0,1fr)}
   .filters{padding:.65rem}
   .filters .search{flex-basis:100%}

@@ -95,8 +95,9 @@ html[data-mode="light"] .pill-info{color:#1d4ed8}
 .form-host{display:block}
 
 /* category strip + landing blocks */
-.cat-strip{display:flex;gap:.55rem;overflow-x:auto;padding:.35rem .1rem .6rem;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.cat-strip .cat-tile{flex:0 0 152px;scroll-snap-align:start}
+.cat-strip-controls{display:flex;flex:0 0 auto;gap:.4rem}
+.cat-strip{display:flex;gap:.75rem;overflow-x:auto;padding:.35rem .1rem .75rem;scroll-snap-type:x mandatory;scrollbar-width:thin;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.cat-strip .cat-card{flex:0 0 min(360px,calc((100% - 1.5rem)/3));min-width:0;scroll-snap-align:start}
 .landing-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;min-height:clamp(380px,58vh,640px);border-radius:var(--radius);border:1px solid var(--glass-brd);color:#fff;margin-bottom:clamp(1rem,2vw,1.75rem)}
 .landing-hero .landing-inner,.landing-hero .hero-inner{position:relative;z-index:2;padding:clamp(1.25rem,4vw,3rem);max-width:760px}
 .landing-hero h1{font-size:clamp(1.9rem,5.2vw,3.6rem);line-height:1.06;margin:0 0 .7rem;max-width:18ch}
@@ -194,6 +195,8 @@ html[data-mode="dark"] .auth-wrap.auth-minimal{background:linear-gradient(145deg
 /* small screens */
 @media (max-width:960px){.cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
+  .cat-strip .cat-card{flex-basis:calc((100% - .75rem)/2)}
+  .cat-strip-controls .icon-btn{width:42px;height:42px}
   .cards-2,.cards-3,.dash-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0,1fr)}
   .filters{padding:.65rem}
   .filters .search{flex-basis:100%}

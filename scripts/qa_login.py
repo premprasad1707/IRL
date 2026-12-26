@@ -21,6 +21,11 @@ with sync_playwright() as p:
       google: [...document.querySelectorAll('button')].some(b => b.textContent.includes('Continue with Google')),
       demo: !!document.querySelector('.demo-accounts')
     })""")
+    google_before = page.evaluate("() => ({ users: S.count('users'), signedIn: !!IRL.auth.user() })")
+    page.click("button:has-text('Continue with Google')")
+    page.wait_for_selector("#toast-root [role='alert']", timeout=3000)
+    google_notice = page.locator("#toast-root [role='alert']").last.inner_text()
+    google_after = page.evaluate("() => ({ users: S.count('users'), signedIn: !!IRL.auth.user() })")
     before_type = page.evaluate("() => document.querySelector('#f-password')?.type")
     page.click(".password-toggle")
     after_type = page.evaluate("() => document.querySelector('#f-password')?.type")
@@ -84,6 +89,7 @@ with sync_playwright() as p:
     browser.close()
 
 print("DESKTOP", desktop)
+print("GOOGLE_SIGN_IN_BLOCKED", google_notice, "before:", google_before, "after:", google_after)
 print("PASSWORD_TOGGLE", before_type, after_type)
 print("INVALID_LOGIN", invalid)
 print("USERNAME_LOGIN", username_login)
@@ -93,3 +99,5 @@ print("VALID_RESET", valid_reset)
 print("NEW_PASSWORD_LOGIN", new_login)
 print("MOBILE", mobile)
 print("CONSOLE_ERRORS", len(errors))
+assert "Google OAuth is not configured" in google_notice
+assert google_after == google_before

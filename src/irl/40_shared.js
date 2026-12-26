@@ -191,8 +191,9 @@ const PG = IRL.pg = (() => {
   api.wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
   api.inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: Number(n || 0) % 1 ? 2 : 0 });
   api.clean = (obj) => { const out = {}; Object.entries(obj).forEach(([k, v]) => { out[k] = typeof v === 'string' ? v.trim() : v; }); return out; };
+  api.emailStatusLabel = (status) => ({ outbox: 'Ready to view', queued: 'Preparing', sent: 'Sent', failed: 'Needs attention' })[status] || 'Available';
   api.email = async (to, templateKey, data, meta = {}) => { const row = await N.email(to, templateKey, data, meta); return S.get('emails', row.id); };
-  api.showEmail = (row, title = 'Email preview') => UI.modal({ title, body: h`<div class="callout callout-info">${ic('info', 16)}<div><b>Preview mode.</b> Email delivery is not connected in this demo, so the message is saved locally for review.</div></div><dl class="kv"><dt>To</dt><dd>${row.to}</dd><dt>Subject</dt><dd>${row.subject}</dd><dt>Status</dt><dd>${row.status === 'outbox' ? 'Preview ready' : row.status}</dd></dl><pre class="mail-preview">${row.text}</pre>`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }), wide: true });
+  api.showEmail = (row, title = 'Message') => UI.modal({ title, body: h`<div class="callout callout-info">${ic('mail', 16)}<div>This is a copy of your message.</div></div><dl class="kv"><dt>To</dt><dd>${row.to}</dd><dt>Subject</dt><dd>${row.subject}</dd></dl><pre class="mail-preview">${row.text}</pre>`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }), wide: true });
   api.modalForm = ({ title, fields, values = {}, submitLabel = 'Save', wide = false, cols = 2, onSubmit, intro = '' }) => {
     const F = UI.form(fields, { values, cols });
     const submitAct = UI.act(() => F.submit());

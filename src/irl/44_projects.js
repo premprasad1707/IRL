@@ -275,7 +275,7 @@
           { label: 'Docs', render: (r) => String(S.count('documents', (d) => d.projectId === r.id && !d.deletedAt)) },
           { label: '', render: (r) => raw(UI.btn({ label: 'Review', icon: 'list-checks', size: 'sm', variant: 'soft', onClick: () => reviewProjectModal(r, user, () => R.refresh({ keepScroll: true })) }).__raw) },
         ], rows });
-        const rNode = PG.node(h`<div class="stack"><div data-hero-slot></div>${raw(UI.tabs(tabs, view))}${table}<p class="small muted">Reviewers can publish a project, keep it under review, or request revision. The innovator is notified and receives an email in the outbox.</p></div>`);
+        const rNode = PG.node(h`<div class="stack"><div data-hero-slot></div>${raw(UI.tabs(tabs, view))}${table}<p class="small muted">Reviewers can publish a project, keep it under review, or request revision. The innovator is notified and receives a message.</p></div>`);
         rNode.querySelector('[data-hero-slot]').replaceWith(hero);
         PG.lazy(rNode);
         return rNode;

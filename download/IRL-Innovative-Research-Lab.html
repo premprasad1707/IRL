@@ -2959,8 +2959,9 @@ const PG = IRL.pg = (() => {
   api.wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
   api.inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: Number(n || 0) % 1 ? 2 : 0 });
   api.clean = (obj) => { const out = {}; Object.entries(obj).forEach(([k, v]) => { out[k] = typeof v === 'string' ? v.trim() : v; }); return out; };
+  api.emailStatusLabel = (status) => ({ outbox: 'Ready to view', queued: 'Preparing', sent: 'Sent', failed: 'Needs attention' })[status] || 'Available';
   api.email = async (to, templateKey, data, meta = {}) => { const row = await N.email(to, templateKey, data, meta); return S.get('emails', row.id); };
-  api.showEmail = (row, title = 'Email preview') => UI.modal({ title, body: h`<div class="callout callout-info">${ic('info', 16)}<div><b>Preview mode.</b> Email delivery is not connected in this demo, so the message is saved locally for review.</div></div><dl class="kv"><dt>To</dt><dd>${row.to}</dd><dt>Subject</dt><dd>${row.subject}</dd><dt>Status</dt><dd>${row.status === 'outbox' ? 'Preview ready' : row.status}</dd></dl><pre class="mail-preview">${row.text}</pre>`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }), wide: true });
+  api.showEmail = (row, title = 'Message') => UI.modal({ title, body: h`<div class="callout callout-info">${ic('mail', 16)}<div>This is a copy of your message.</div></div><dl class="kv"><dt>To</dt><dd>${row.to}</dd><dt>Subject</dt><dd>${row.subject}</dd></dl><pre class="mail-preview">${row.text}</pre>`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }), wide: true });
   api.modalForm = ({ title, fields, values = {}, submitLabel = 'Save', wide = false, cols = 2, onSubmit, intro = '' }) => {
     const F = UI.form(fields, { values, cols });
     const submitAct = UI.act(() => F.submit());
@@ -3051,11 +3052,13 @@ const PG = IRL.pg = (() => {
   const TAGLINE = ['Discover problems.', 'Build innovations.', 'Connect with organizations.', 'Transform the future.'];
   const GUEST = (user) => !user;
 
-  /* ---------- local email outbox (no mail server in this build) ---------- */
+  /* ---------- account messages ---------- */
   const outbox = (email) => {
     const rows = S.filter('emails', (e) => (e.to || '').toLowerCase() === String(email).toLowerCase()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-    const list = rows.length ? h`<div class="list">${rows.slice(0, 6).map((e) => raw(h`<div class="list-row">${ic('mail', 18)}<div class="list-row-main"><b>${e.subject}</b><span class="small muted">${U.fmtDateTime(e.createdAt)} · ${e.status}${e.demo ? ' · demo' : ''}</span></div><button type="button" class="btn btn-sm" data-mail="${e.id}">Open</button></div>`)).join('')}</div>` : raw(UI.empty('mail', 'No mail yet', 'Messages sent to this address appear here once they are queued.'));
-    const m = UI.modal({ title: 'Email preview', wide: true, body: h`<div class="callout callout-info">${ic('info', 16)}<div><b>Preview mode.</b> Email delivery is not connected in this demo, so messages are saved here for review.</div></div>${list}`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }) });
+    const list = rows.length
+      ? raw(h`<div class="list">${raw(rows.slice(0, 6).map((e) => h`<div class="list-row">${ic('mail', 18)}<div class="list-row-main"><b>${e.subject}</b><span class="small muted">${U.fmtDateTime(e.createdAt)} · ${PG.emailStatusLabel(e.status)}</span></div><button type="button" class="btn btn-sm" data-mail="${e.id}">Open</button></div>`).join(''))}</div>`)
+      : raw(UI.empty('mail', 'No messages yet', 'Messages for this account will appear here.'));
+    const m = UI.modal({ title: 'Your messages', wide: true, body: h`<div class="callout callout-info">${ic('mail', 16)}<div>Your messages are listed below. Open one to view its contents.</div></div>${list}`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }) });
     m.body.querySelectorAll('[data-mail]').forEach((b) => b.addEventListener('click', () => { const row = S.get('emails', b.dataset.mail); if (row) PG.showEmail(row, row.subject); }));
   };
   PG.outbox = outbox;
@@ -3098,7 +3101,7 @@ const PG = IRL.pg = (() => {
         if (!r.ok) { F.setError('googleDemoEmail', r.error); return; }
         UI.closeAllModals();
         IRL.layout.refreshChrome();
-        IRL.toast.ok('Local demo account created. Verify the email using the local outbox.');
+        IRL.toast.ok('Local demo account created. Check your messages to verify your email.');
         R.go('/verify', { next: next || '/' });
       } finally {
         if (btn && btn.isConnected) btn.disabled = false;
@@ -3231,12 +3234,12 @@ const PG = IRL.pg = (() => {
     const next = U.safePath(query.next, '/');
     const F = UI.form([
       { name: 'email', label: 'Email', type: 'static', display: () => user.email },
-      { name: 'code', label: '6-digit verification code', required: true, placeholder: 'e.g. 428 917', minLength: 6, maxLength: 6, inputmode: 'numeric', autocomplete: 'one-time-code', hint: 'Your verification message is available in the Email preview.' },
+      { name: 'code', label: '6-digit verification code', required: true, placeholder: 'e.g. 428 917', minLength: 6, maxLength: 6, inputmode: 'numeric', autocomplete: 'one-time-code', hint: 'Find your verification code in your messages.' },
     ], { cols: 1 });
-    const send = async () => { await A.resendCode(user.email); outbox(user.email); IRL.toast.ok('A new code was placed in your outbox'); };
+    const send = async () => { await A.resendCode(user.email); outbox(user.email); IRL.toast.ok('A new verification message is ready to view.'); };
     F.onSubmit(async (v) => { const r = await A.verifyEmail(user.email, String(v.code).replace(/\s/g, '')); if (!r.ok) { F.setError('code', r.error); return; } IRL.toast.ok('Email verified'); R.go(next); });
-    const actions = h`<div class="form-actions">${UI.btn({ label: 'Verify email', icon: 'check', onClick: () => F.submit() })}${UI.btn({ label: 'Resend code', variant: 'ghost', onClick: send })}${UI.btn({ label: 'Open my outbox', variant: 'soft', icon: 'mail', onClick: () => outbox(user.email) })}</div>`;
-    const root = PG.page(h`<div class="narrow"><div class="glass card"><h1>Verify your email address</h1><p class="t2">Hi ${user.name.split(' ')[0]} — enter the six-digit code sent to <b>${user.email}</b>.</p><div class="callout callout-info">${ic('info', 16)}<div>Email delivery is in demo mode. Use <b>Open my outbox</b> to preview and read the verification code.</div></div><div class="form-host"></div>${raw(actions)}<div class="row small muted"><span>Signed in as</span>${UI.statusPill(user.verifiedEmail ? 'Verified' : 'Pending', user.verifiedEmail ? 'Email verified' : 'Email not verified')}</div></div></div>`);
+    const actions = h`<div class="form-actions">${UI.btn({ label: 'Verify email', icon: 'check', onClick: () => F.submit() })}${UI.btn({ label: 'Resend code', variant: 'ghost', onClick: send })}${UI.btn({ label: 'Open my messages', variant: 'soft', icon: 'mail', onClick: () => outbox(user.email) })}</div>`;
+    const root = PG.page(h`<div class="narrow"><div class="glass card"><h1>Verify your email address</h1><p class="t2">Hi ${user.name.split(' ')[0]} — enter the six-digit code sent to <b>${user.email}</b>.</p><div class="callout callout-info">${ic('info', 16)}<div>Your verification message is available under <b>Open my messages</b>.</div></div><div class="form-host"></div>${raw(actions)}<div class="row small muted"><span>Signed in as</span>${UI.statusPill(user.verifiedEmail ? 'Verified' : 'Pending', user.verifiedEmail ? 'Email verified' : 'Email not verified')}</div></div></div>`);
     root.querySelector('.form-host').replaceWith(F.el);
     return root;
   } });
@@ -3276,7 +3279,7 @@ const PG = IRL.pg = (() => {
       IRL.toast.ok('Password updated successfully');
     });
     const wrap = authShell({ title: 'Reset your password', sub: 'Enter the reset code and choose a new password.', form: F.el, foot: h`<a href="#/forgot-password">Request a new code</a><span class="auth-foot-separator">·</span><a href="#/login">Back to Login</a>`, minimal: true });
-    wrap.querySelector('.auth-form').appendChild(PG.node(h`<div class="auth-actions">${UI.btn({ label: 'Reset Password', icon: 'key-round', attrs: `data-act="${act}"` })}${UI.btn({ label: 'Open my outbox', variant: 'ghost', icon: 'mail', onClick: () => outbox(F.values().email || email) })}</div>`));
+    wrap.querySelector('.auth-form').appendChild(PG.node(h`<div class="auth-actions">${UI.btn({ label: 'Reset Password', icon: 'key-round', attrs: `data-act="${act}"` })}${UI.btn({ label: 'Open my messages', variant: 'ghost', icon: 'mail', onClick: () => outbox(F.values().email || email) })}</div>`));
     [F.input('password'), F.input('confirmPassword')].filter(Boolean).forEach((input) => {
       const field = input.closest('.field');
       field.classList.add('password-field');
@@ -4428,7 +4431,7 @@ const PG = IRL.pg = (() => {
           { label: 'Docs', render: (r) => String(S.count('documents', (d) => d.projectId === r.id && !d.deletedAt)) },
           { label: '', render: (r) => raw(UI.btn({ label: 'Review', icon: 'list-checks', size: 'sm', variant: 'soft', onClick: () => reviewProjectModal(r, user, () => R.refresh({ keepScroll: true })) }).__raw) },
         ], rows });
-        const rNode = PG.node(h`<div class="stack"><div data-hero-slot></div>${raw(UI.tabs(tabs, view))}${table}<p class="small muted">Reviewers can publish a project, keep it under review, or request revision. The innovator is notified and receives an email in the outbox.</p></div>`);
+        const rNode = PG.node(h`<div class="stack"><div data-hero-slot></div>${raw(UI.tabs(tabs, view))}${table}<p class="small muted">Reviewers can publish a project, keep it under review, or request revision. The innovator is notified and receives a message.</p></div>`);
         rNode.querySelector('[data-hero-slot]').replaceWith(hero);
         PG.lazy(rNode);
         return rNode;
@@ -4927,7 +4930,7 @@ const PG = IRL.pg = (() => {
           isRequester && a.status === 'More Information Required' ? UI.btn({ label: 'Add the requested information', icon: 'reply', variant: 'soft', block: true, onClick: () => infoModal(a) }).__raw : '',
           isRequester && a.status === 'Completed' ? UI.btn({ label: 'Send follow-up', icon: 'send', variant: 'soft', block: true, onClick: () => followUpModal(a) }).__raw : '',
           isRequester && !['Closed', 'Cancelled', 'Completed', 'Rejected'].includes(a.status) ? UI.btn({ label: 'Cancel request', icon: 'circle-x', variant: 'danger', block: true, onClick: () => cancelAppt(a) }).__raw : '',
-          canReview && a.status === 'Scheduled' ? UI.btn({ label: 'Send reminder email', icon: 'bell', variant: 'ghost', block: true, onClick: () => { apptMail(a, 'appt.reminder'); S.update('appointments', a.id, { reminderSent: true }); IRL.toast.ok('Reminder placed in the outbox'); R.refresh({ keepScroll: true }); } }).__raw : '',
+          canReview && a.status === 'Scheduled' ? UI.btn({ label: 'Send reminder email', icon: 'bell', variant: 'ghost', block: true, onClick: () => { apptMail(a, 'appt.reminder'); S.update('appointments', a.id, { reminderSent: true }); IRL.toast.ok('Reminder is ready in your messages.'); R.refresh({ keepScroll: true }); } }).__raw : '',
           UI.btn({ label: 'Download details (.txt)', icon: 'download', variant: 'ghost', block: true, onClick: () => U.download(`${a.id}-details.txt`, apptText(a), 'text/plain;charset=utf-8') }).__raw,
         ].filter(Boolean).join(''))}</div>` }),
         UI.card({ title: 'Workflow', icon: 'git-branch', body: h`<div class="stack">${raw(UI.stepper(PG.APPT_FLOW, Math.max(0, PG.APPT_FLOW.indexOf(a.status))))}<p class="small muted">Every transition is recorded in the history and shown in-app.</p></div>` }),
@@ -5788,7 +5791,7 @@ const PG = IRL.pg = (() => {
       const rows = N.list(user.id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       const unread = rows.filter((r) => !r.readAt).length;
       const items = rows.map((r) => h`<div class="list-row${r.readAt ? '' : ' unread'}">${ic(r.type === 'success' ? 'circle-check' : r.type === 'warn' ? 'circle-alert' : 'bell', 18)}<div class="list-row-main"><b>${r.title}</b><span class="small muted">${r.body || ''} · ${U.fromNow(r.createdAt)}</span></div>${raw(UI.btn({ label: 'Open', size: 'sm', variant: 'ghost', href: r.link || '/notifications', onClick: () => N.markRead(r.id) }).__raw)}</div>`).join('');
-      const root = PG.node(h`<div class="stack">${UI.pageHead({ title: 'Notifications', sub: 'In-app notifications for reviews, appointments, sponsorship decisions, messages and reports. Email copies go to the local outbox.', icon: 'bell', actions: UI.btn({ label: 'Mark all as read', icon: 'check', size: 'sm', variant: 'ghost', onClick: () => { N.markAll(user.id); R.refresh({ keepScroll: true }); } }).__raw })}${PG.statGrid([{ value: rows.length, label: 'Total', icon: 'bell' }, { value: unread, label: 'Unread', icon: 'circle-alert' }, { value: rows.filter((r) => r.type === 'success').length, label: 'Success', icon: 'circle-check' }, { value: rows.filter((r) => r.type === 'warn').length, label: 'Needs attention', icon: 'shield-alert' }])}${rows.length ? raw(h`<div class="list">${raw(items)}</div>`) : raw(UI.empty('bell', 'No notifications', 'You are all caught up.'))}</div>`);
+      const root = PG.node(h`<div class="stack">${UI.pageHead({ title: 'Notifications', sub: 'Updates about reviews, appointments, sponsorship decisions, messages and reports. Email copies appear in your messages.', icon: 'bell', actions: UI.btn({ label: 'Mark all as read', icon: 'check', size: 'sm', variant: 'ghost', onClick: () => { N.markAll(user.id); R.refresh({ keepScroll: true }); } }).__raw })}${PG.statGrid([{ value: rows.length, label: 'Total', icon: 'bell' }, { value: unread, label: 'Unread', icon: 'circle-alert' }, { value: rows.filter((r) => r.type === 'success').length, label: 'Success', icon: 'circle-check' }, { value: rows.filter((r) => r.type === 'warn').length, label: 'Needs attention', icon: 'shield-alert' }])}${rows.length ? raw(h`<div class="list">${raw(items)}</div>`) : raw(UI.empty('bell', 'No notifications', 'You are all caught up.'))}</div>`);
       return root;
     },
   });
@@ -5919,10 +5922,10 @@ const PG = IRL.pg = (() => {
       const ap = UI.card({ title: 'Appearance & wallpaper', icon: 'palette', body: h`<div class="stack"><p class="small">The category wallpaper follows your chosen category; switch it any time from the sidebar button or the category strips. Light and dark themes keep the wallpaper readable with adaptive overlays.</p><div class="row">${raw(UI.btn({ label: T.mode() === 'light' ? 'Switch to dark mode' : 'Switch to light mode', icon: T.mode() === 'light' ? 'moon' : 'sun', variant: 'ghost', onClick: () => { T.setMode(T.mode() === 'light' ? 'dark' : 'light'); R.refresh({ keepScroll: true }); } }))}${raw(UI.btn({ label: 'Pick a category wallpaper', icon: 'image', variant: 'soft', onClick: (e, el) => L.categoryMenu(el) }))}</div></div>` }).__raw;
       const data = UI.card({ title: 'Data (this browser)', icon: 'database', body: h`<div class="stack"><p class="small">Everything lives in this browser's local storage (about ${U.num(S.sizeKB())} KB). Export a backup, import one, or reset to the seeded demo data.</p><div class="row">${raw(UI.btn({ label: 'Export JSON backup', icon: 'download', onClick: () => U.download('irl-backup.json', S.exportJSON(), 'application/json') }))}${raw(UI.btn({ label: 'Import backup', icon: 'upload', variant: 'ghost', onClick: importData }))}${raw(UI.btn({ label: 'Reset demo data', icon: 'trash-2', variant: 'danger', onClick: () => UI.confirm({ title: 'Reset all local data?', message: 'Your records in this browser are removed and the seeded demo data is restored.', okLabel: 'Reset' }).then((ok) => { if (ok) { S.reset(); location.hash = '#/'; R.render(); } }) }))}</div></div>` }).__raw;
       const sess = UI.card({ title: 'Sessions', icon: 'shield-check', body: UI.table({ minWidth: 420, caption: 'Active sessions', empty: 'No sessions.', columns: [{ label: 'Device', render: (s) => (s.id === (A.session && A.session.sessionId) ? 'Current session · ' : '') + U.truncate(s.userAgent || 'Browser', 48) }, { label: 'Created', render: (s) => U.fmtDateTime(s.createdAt) }, { label: 'Expires', render: (s) => U.fmtDateTime(s.expiresAt) }, { label: '', render: (s) => raw(UI.btn({ label: 'Revoke', size: 'sm', variant: 'ghost', onClick: async () => { if (s.id === (A.session && A.session.sessionId)) { await L.logout(); } else { S.update('sessions', s.id, { replacedBy: 'revoked' }); IRL.toast.ok('Session revoked'); R.refresh({ keepScroll: true }); } } }).__raw) }], rows: sessions }) }).__raw;
-      const mail = UI.card({ title: 'Email previews', icon: 'mail', sub: 'Messages are saved here for review while email delivery is in demo mode.', actions: '', body: outbox.length ? UI.table({ minWidth: 480, caption: 'Email previews', empty: 'No email.', columns: [{ label: 'Subject', key: 'subject' }, { label: 'Type', render: (e) => e.templateKey }, { label: 'Status', render: (e) => UI.statusPill(e.status, e.status === 'outbox' ? 'Preview ready' : e.status) }, { label: '', render: (e) => raw(UI.btn({ label: 'Open', size: 'sm', variant: 'ghost', onClick: () => PG.showEmail(e, 'Email preview') }).__raw) }], rows: outbox }) : raw('<p class="small muted">No email previews yet.</p>') }).__raw;
-      const integ = UI.card({ title: 'Integrations', icon: 'cpu', body: UI.kv([['Google sign-in', 'Demo Google Sign-In (local)'], ['AI assistant', 'Demo assistant'], ['Email delivery', 'Preview mode'], ['Payments', 'Demo / sandbox']]) }).__raw;
+      const mail = UI.card({ title: 'Messages', icon: 'mail', sub: 'Recent messages for your account.', actions: '', body: outbox.length ? UI.table({ minWidth: 480, caption: 'Your messages', empty: 'No messages.', columns: [{ label: 'Subject', key: 'subject' }, { label: 'Status', render: (e) => UI.statusPill(e.status, PG.emailStatusLabel(e.status)) }, { label: '', render: (e) => raw(UI.btn({ label: 'Open', size: 'sm', variant: 'ghost', onClick: () => PG.showEmail(e, 'Message') }).__raw) }], rows: outbox }) : raw('<p class="small muted">No messages yet.</p>') }).__raw;
+      const integ = UI.card({ title: 'Connected services', icon: 'cpu', body: UI.kv([['Google sign-in', 'Demo only'], ['AI assistant', 'Available'], ['Messages', 'Available here'], ['Payments', 'Sandbox']]) }).__raw;
       const danger = UI.card({ title: 'Account', icon: 'user', body: h`<div class="stack"><p class="small">Signed in as ${user.email}. Sign out on this device:</p>${raw(UI.btn({ label: 'Sign out', icon: 'log-out', variant: 'soft', onClick: () => L.logout() }))}</div>` }).__raw;
-      const root = PG.node(h`<div class="stack">${UI.pageHead({ title: 'Settings', sub: 'Appearance, data, sessions, outbox and integration status.', icon: 'settings' })}<div class="dash-grid">${raw(ap)}${raw(data)}${raw(sess)}${raw(mail)}${raw(integ)}${raw(danger)}</div></div>`);
+      const root = PG.node(h`<div class="stack">${UI.pageHead({ title: 'Settings', sub: 'Appearance, data, sessions, messages and connected services.', icon: 'settings' })}<div class="dash-grid">${raw(ap)}${raw(data)}${raw(sess)}${raw(mail)}${raw(integ)}${raw(danger)}</div></div>`);
       function importData() {
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
         inp.addEventListener('change', () => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { S.importJSON(String(r.result)); IRL.toast.ok('Backup imported'); IRL.layout.refreshChrome(); R.render(); } catch (err) { console.error('Backup import failed', err); IRL.toast.err('Import failed: this file is not a valid IRL JSON backup.'); } }; r.readAsText(f); });
@@ -5934,15 +5937,15 @@ const PG = IRL.pg = (() => {
 
   /* ================= help center + terms + privacy (public) ================= */
   const helpSections = [
-    ['Getting started', 'Create a free account (email + verification code from the outbox), pick your user category, then start in the Problem Center or the Innovation Hub. The sidebar switches category wallpapers without reloading.'],
+    ['Getting started', 'Create a free account (email + verification code from your messages), pick your user category, then start in the Problem Center or the Innovation Hub. The sidebar switches category wallpapers without reloading.'],
     ['Accounts & verification', 'Organizations register with an organization category and get a profile that administrators verify. Public listings of real bodies (DRDO, ISRO, DST, CSIR, ICAR, MoEFCC, CPCB, NITI Aayog) use published information only — they are references, not partners.'],
     ['Problem Center', 'Problems use the 20-field format. After submission they wait in the moderation queue; moderators verify and publish, return them for revision or reject them with a note. Eight filters help you find problems: category, location, severity, technology, required skills, organization, date and status.'],
     ['Innovation Hub', 'The 14-step wizard takes you from problem to published project: category, problem, title, problem statement, solution, innovation, technology, prototype, documents, research and testing, AI analysis, organization recommendations, visibility, and save/submit. Projects move through the lifecycle Draft → Submitted → Under Review → Published → … → Completed with a recorded history.'],
-    ['Appointments', 'Request meetings with verified organizations using the 17-field form. Representatives review, confirm against bookable slots (double bookings are blocked), reschedule, complete and follow up. Nine email templates drive the notifications — delivered to the local outbox in this build.'],
+    ['Appointments', 'Request meetings with verified organizations using the 17-field form. Representatives review, confirm against bookable slots (double bookings are blocked), reschedule, complete and follow up. Updates appear in your messages.'],
     ['Sponsorship & payments', 'Nine support types, applications with milestones, utilization and impact reports, agreement records and sandbox disbursement records. Payments are a labelled simulation: SANDBOX invoices, no gateway, no card data, nothing real is charged and nothing is auto-approved.'],
     ['Documents & privacy', 'Five access levels (Private, Project Team, Selected Organization, Authorized Evaluators, Public), access logs, versioning and soft delete. Uploaded text files are treated as untrusted data — IRL never follows instructions inside them.'],
     ['Wallpapers & themes', 'Every category has its own wallpaper (desktop, mobile and thumbnail variants). Switching categories crossfades the wallpaper and recolours accents without a page reload; a gradient fallback appears if an image is missing.'],
-    ['Integrations', 'Google sign-in, the AI assistant, email previews, and sandbox payments run in clearly labelled local demo mode.'],
+    ['Integrations', 'Google sign-in and the AI assistant are demo features. Payments use sample sandbox records.'],
     ['Data & storage', 'All data lives in this browser (local storage). Export a JSON backup from Settings → Data; import it on any device. Demo records are marked with a Demo badge.'],
   ];
   R.add({
@@ -5963,7 +5966,7 @@ const PG = IRL.pg = (() => {
   ])));
   R.add(Object.assign({ path: '/privacy' }, legalPage('Privacy', 'What this build stores and where.', [
     'All platform data in this build — accounts, sessions, uploads, messages — is stored in your browser local storage and never sent anywhere. Clearing browser data removes it.',
-    'Your email address is used for verification codes, password resets and platform notifications, which are written to the local outbox instead of being sent. Your email is never shown publicly.',
+    'Your email address is used for verification codes, password resets and platform notifications. These messages stay in this browser, and your email is never shown publicly.',
     'Anonymous problem submissions hide the submitter name on public listings; moderators can still see it for review. Documents use explicit access levels, and every open or download is logged for the owner.',
     'Talent discovery only includes members who explicitly consent to being contacted; consent can be withdrawn in My account → Edit profile.',
   ])));
@@ -6203,11 +6206,11 @@ const PG = IRL.pg = (() => {
         const F = UI.form([
           { name: 'allowRegistration', type: 'checkbox', label: 'Allow new registrations' },
           { name: 'maintenance', type: 'checkbox', label: 'Maintenance banner' },
-          { name: 'emailProvider', label: 'Email provider', type: 'select', options: [{ value: 'outbox', label: 'outbox — store messages locally (no mail server in this build)' }, { value: 'http', label: 'http — external provider (needs a backend; recorded only)' }] },
-          { name: 'emailEndpoint', label: 'Email endpoint (recorded, unused in outbox mode)', placeholder: 'https://…' },
+          { name: 'emailProvider', label: 'Email messages', type: 'select', options: [{ value: 'outbox', label: 'Keep messages in this browser' }, { value: 'http', label: 'Send through a configured mail service' }] },
+          { name: 'emailEndpoint', label: 'Mail service URL', placeholder: 'https://…', when: (state) => state.emailProvider === 'http', hint: 'Only needed when sending messages through a configured mail service.' },
           { name: 'announcement', label: 'Announcement banner text (empty = hidden)', span: true },
         ], { values: { allowRegistration: S.setting('allowRegistration', true) !== false, maintenance: !!S.setting('maintenance', false), announcement: (S.setting('announcement') || {}).text || '', emailProvider: S.setting('emailProvider') || 'outbox', emailEndpoint: S.setting('emailEndpoint') || '' }, cols: 2 });
-        center = h`<div class="glass card"><div class="form-host"></div><div class="row form-actions"></div></div><p class="small muted">Platform settings apply to this browser's store. A real deployment adds server-side validation, rate limits and provider credentials (kept out of the client).</p>`;
+        center = h`<div class="glass card"><div class="form-host"></div><div class="row form-actions"></div></div><p class="small muted">For a live launch, configure secure mail delivery, account protection and payment services before enabling them.</p>`;
         const root = PG.node(h`<div class="stack">${UI.pageHead({ title: 'Admin dashboard', sub: 'Users, verification, moderation, transactions, AI configuration, categories & wallpapers, public sources, security logs, tickets and platform settings.', icon: 'shield-check' })}${tabs}<div data-center-slot></div></div>`);
         root.querySelector('[data-center-slot]').innerHTML = PG.str(center);
         const host = root.querySelector('.form-host');

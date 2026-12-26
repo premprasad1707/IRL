@@ -50,6 +50,23 @@ with sync_playwright() as p:
         verificationEmail: S.filter('emails', e => e.to === 'offline.demo@example.org' && e.templateKey === 'auth.verify').length > 0
       };
     }""")
+    verify_notice = page.locator(".narrow .callout-info").inner_text()
+    page.click("button:has-text('Open my messages')")
+    page.wait_for_selector("#modal-root .list-row", timeout=3000)
+    message_list = page.evaluate("""() => {
+      const list = document.querySelector('#modal-root .list');
+      return {
+        title: document.querySelector('#modal-root [role="dialog"] h3')?.textContent || '',
+        rows: list?.querySelectorAll('.list-row').length || 0,
+        text: list?.textContent || '',
+        escapedMarkup: list?.innerHTML.includes('&lt;div') || false,
+        internalStatus: /\\b(outbox|demo|auth\\.verify)\\b/i.test(list?.textContent || '')
+      };
+    }""")
+    page.locator("#modal-root [data-mail]").first.click()
+    page.wait_for_selector("#modal-root .mail-preview", timeout=3000)
+    message_content = page.locator("#modal-root .mail-preview").inner_text()
+    verification_code = page.evaluate("() => S.filter('emails', e => e.to === 'offline.demo@example.org')[0]?.text.match(/\\b\\d{6}\\b/)?.[0] || ''")
     page.evaluate("async () => { if (IRL.auth.user()) await IRL.auth.logout(); }")
     page.goto(URL + "#/login")
     page.wait_for_timeout(600)
@@ -76,6 +93,9 @@ with sync_playwright() as p:
     page.click("#login-submit")
     page.wait_for_timeout(1700)
     username_login = page.evaluate("() => ({hash: location.hash, signedIn: !!IRL.auth.user()})")
+    page.goto(URL + "#/settings")
+    page.wait_for_timeout(700)
+    settings_messages = page.locator("#view").inner_text()
 
     page.evaluate("() => IRL.auth.logout()")
     page.goto(URL + "#/forgot-password")
@@ -127,10 +147,13 @@ print("DESKTOP", desktop)
 print("GOOGLE_INVALID_EMAIL", invalid_demo_email, "state:", after_invalid_demo)
 print("GOOGLE_MALFORMED_EMAIL", malformed_demo_email)
 print("GOOGLE_OFFLINE_DEMO", google_demo_state)
+print("MESSAGE_LIST", message_list, "verify notice:", verify_notice)
+print("MESSAGE_CONTENT", message_content, "verification code shown:", bool(verification_code and verification_code in message_content))
 print("GOOGLE_EXISTING_ACCOUNT", existing_demo_error, "state:", after_existing_demo)
 print("PASSWORD_TOGGLE", before_type, after_type)
 print("INVALID_LOGIN", invalid)
 print("USERNAME_LOGIN", username_login)
+print("SETTINGS_MESSAGES", settings_messages)
 print("FORGOT", forgot)
 print("RESET_MISMATCH", mismatch)
 print("VALID_RESET", valid_reset)
@@ -146,5 +169,19 @@ assert google_demo_state["verified"] is False
 assert google_demo_state["demo"] is True
 assert google_demo_state["authProvider"] == "google-demo"
 assert google_demo_state["verificationEmail"]
+assert "outbox" not in verify_notice.lower()
+assert "preview mode" not in verify_notice.lower()
+assert "not connected" not in verify_notice.lower()
+assert message_list["title"] == "Your messages"
+assert message_list["rows"] == 1
+assert not message_list["escapedMarkup"]
+assert not message_list["internalStatus"]
+assert "outbox" not in message_content.lower()
+assert "auth.verify" not in message_content
+assert verification_code and verification_code in message_content
 assert "already has an IRL account" in existing_demo_error
 assert after_existing_demo == {"users": google_demo_state["users"], "signedIn": False}
+assert "preview mode" not in settings_messages.lower()
+assert "outbox" not in settings_messages.lower()
+assert "auth.verify" not in settings_messages
+assert "Email previews" not in settings_messages

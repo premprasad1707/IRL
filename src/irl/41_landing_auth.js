@@ -5,11 +5,13 @@
   const TAGLINE = ['Discover problems.', 'Build innovations.', 'Connect with organizations.', 'Transform the future.'];
   const GUEST = (user) => !user;
 
-  /* ---------- local email outbox (no mail server in this build) ---------- */
+  /* ---------- account messages ---------- */
   const outbox = (email) => {
     const rows = S.filter('emails', (e) => (e.to || '').toLowerCase() === String(email).toLowerCase()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-    const list = rows.length ? h`<div class="list">${rows.slice(0, 6).map((e) => raw(h`<div class="list-row">${ic('mail', 18)}<div class="list-row-main"><b>${e.subject}</b><span class="small muted">${U.fmtDateTime(e.createdAt)} · ${e.status}${e.demo ? ' · demo' : ''}</span></div><button type="button" class="btn btn-sm" data-mail="${e.id}">Open</button></div>`)).join('')}</div>` : raw(UI.empty('mail', 'No mail yet', 'Messages sent to this address appear here once they are queued.'));
-    const m = UI.modal({ title: 'Email preview', wide: true, body: h`<div class="callout callout-info">${ic('info', 16)}<div><b>Preview mode.</b> Email delivery is not connected in this demo, so messages are saved here for review.</div></div>${list}`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }) });
+    const list = rows.length
+      ? raw(h`<div class="list">${raw(rows.slice(0, 6).map((e) => h`<div class="list-row">${ic('mail', 18)}<div class="list-row-main"><b>${e.subject}</b><span class="small muted">${U.fmtDateTime(e.createdAt)} · ${PG.emailStatusLabel(e.status)}</span></div><button type="button" class="btn btn-sm" data-mail="${e.id}">Open</button></div>`).join(''))}</div>`)
+      : raw(UI.empty('mail', 'No messages yet', 'Messages for this account will appear here.'));
+    const m = UI.modal({ title: 'Your messages', wide: true, body: h`<div class="callout callout-info">${ic('mail', 16)}<div>Your messages are listed below. Open one to view its contents.</div></div>${list}`, actions: UI.btn({ label: 'Close', variant: 'soft', onClick: UI.closeModal }) });
     m.body.querySelectorAll('[data-mail]').forEach((b) => b.addEventListener('click', () => { const row = S.get('emails', b.dataset.mail); if (row) PG.showEmail(row, row.subject); }));
   };
   PG.outbox = outbox;
@@ -52,7 +54,7 @@
         if (!r.ok) { F.setError('googleDemoEmail', r.error); return; }
         UI.closeAllModals();
         IRL.layout.refreshChrome();
-        IRL.toast.ok('Local demo account created. Verify the email using the local outbox.');
+        IRL.toast.ok('Local demo account created. Check your messages to verify your email.');
         R.go('/verify', { next: next || '/' });
       } finally {
         if (btn && btn.isConnected) btn.disabled = false;
@@ -185,12 +187,12 @@
     const next = U.safePath(query.next, '/');
     const F = UI.form([
       { name: 'email', label: 'Email', type: 'static', display: () => user.email },
-      { name: 'code', label: '6-digit verification code', required: true, placeholder: 'e.g. 428 917', minLength: 6, maxLength: 6, inputmode: 'numeric', autocomplete: 'one-time-code', hint: 'Your verification message is available in the Email preview.' },
+      { name: 'code', label: '6-digit verification code', required: true, placeholder: 'e.g. 428 917', minLength: 6, maxLength: 6, inputmode: 'numeric', autocomplete: 'one-time-code', hint: 'Find your verification code in your messages.' },
     ], { cols: 1 });
-    const send = async () => { await A.resendCode(user.email); outbox(user.email); IRL.toast.ok('A new code was placed in your outbox'); };
+    const send = async () => { await A.resendCode(user.email); outbox(user.email); IRL.toast.ok('A new verification message is ready to view.'); };
     F.onSubmit(async (v) => { const r = await A.verifyEmail(user.email, String(v.code).replace(/\s/g, '')); if (!r.ok) { F.setError('code', r.error); return; } IRL.toast.ok('Email verified'); R.go(next); });
-    const actions = h`<div class="form-actions">${UI.btn({ label: 'Verify email', icon: 'check', onClick: () => F.submit() })}${UI.btn({ label: 'Resend code', variant: 'ghost', onClick: send })}${UI.btn({ label: 'Open my outbox', variant: 'soft', icon: 'mail', onClick: () => outbox(user.email) })}</div>`;
-    const root = PG.page(h`<div class="narrow"><div class="glass card"><h1>Verify your email address</h1><p class="t2">Hi ${user.name.split(' ')[0]} — enter the six-digit code sent to <b>${user.email}</b>.</p><div class="callout callout-info">${ic('info', 16)}<div>Email delivery is in demo mode. Use <b>Open my outbox</b> to preview and read the verification code.</div></div><div class="form-host"></div>${raw(actions)}<div class="row small muted"><span>Signed in as</span>${UI.statusPill(user.verifiedEmail ? 'Verified' : 'Pending', user.verifiedEmail ? 'Email verified' : 'Email not verified')}</div></div></div>`);
+    const actions = h`<div class="form-actions">${UI.btn({ label: 'Verify email', icon: 'check', onClick: () => F.submit() })}${UI.btn({ label: 'Resend code', variant: 'ghost', onClick: send })}${UI.btn({ label: 'Open my messages', variant: 'soft', icon: 'mail', onClick: () => outbox(user.email) })}</div>`;
+    const root = PG.page(h`<div class="narrow"><div class="glass card"><h1>Verify your email address</h1><p class="t2">Hi ${user.name.split(' ')[0]} — enter the six-digit code sent to <b>${user.email}</b>.</p><div class="callout callout-info">${ic('info', 16)}<div>Your verification message is available under <b>Open my messages</b>.</div></div><div class="form-host"></div>${raw(actions)}<div class="row small muted"><span>Signed in as</span>${UI.statusPill(user.verifiedEmail ? 'Verified' : 'Pending', user.verifiedEmail ? 'Email verified' : 'Email not verified')}</div></div></div>`);
     root.querySelector('.form-host').replaceWith(F.el);
     return root;
   } });
@@ -230,7 +232,7 @@
       IRL.toast.ok('Password updated successfully');
     });
     const wrap = authShell({ title: 'Reset your password', sub: 'Enter the reset code and choose a new password.', form: F.el, foot: h`<a href="#/forgot-password">Request a new code</a><span class="auth-foot-separator">·</span><a href="#/login">Back to Login</a>`, minimal: true });
-    wrap.querySelector('.auth-form').appendChild(PG.node(h`<div class="auth-actions">${UI.btn({ label: 'Reset Password', icon: 'key-round', attrs: `data-act="${act}"` })}${UI.btn({ label: 'Open my outbox', variant: 'ghost', icon: 'mail', onClick: () => outbox(F.values().email || email) })}</div>`));
+    wrap.querySelector('.auth-form').appendChild(PG.node(h`<div class="auth-actions">${UI.btn({ label: 'Reset Password', icon: 'key-round', attrs: `data-act="${act}"` })}${UI.btn({ label: 'Open my messages', variant: 'ghost', icon: 'mail', onClick: () => outbox(F.values().email || email) })}</div>`));
     [F.input('password'), F.input('confirmPassword')].filter(Boolean).forEach((input) => {
       const field = input.closest('.field');
       field.classList.add('password-field');

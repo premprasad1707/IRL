@@ -149,11 +149,11 @@
         const F = UI.form([
           { name: 'allowRegistration', type: 'checkbox', label: 'Allow new registrations' },
           { name: 'maintenance', type: 'checkbox', label: 'Maintenance banner' },
-          { name: 'emailProvider', label: 'Email provider', type: 'select', options: [{ value: 'outbox', label: 'outbox — store messages locally (no mail server in this build)' }, { value: 'http', label: 'http — external provider (needs a backend; recorded only)' }] },
-          { name: 'emailEndpoint', label: 'Email endpoint (recorded, unused in outbox mode)', placeholder: 'https://…' },
+          { name: 'emailProvider', label: 'Email messages', type: 'select', options: [{ value: 'outbox', label: 'Keep messages in this browser' }, { value: 'http', label: 'Send through a configured mail service' }] },
+          { name: 'emailEndpoint', label: 'Mail service URL', placeholder: 'https://…', when: (state) => state.emailProvider === 'http', hint: 'Only needed when sending messages through a configured mail service.' },
           { name: 'announcement', label: 'Announcement banner text (empty = hidden)', span: true },
         ], { values: { allowRegistration: S.setting('allowRegistration', true) !== false, maintenance: !!S.setting('maintenance', false), announcement: (S.setting('announcement') || {}).text || '', emailProvider: S.setting('emailProvider') || 'outbox', emailEndpoint: S.setting('emailEndpoint') || '' }, cols: 2 });
-        center = h`<div class="glass card"><div class="form-host"></div><div class="row form-actions"></div></div><p class="small muted">Platform settings apply to this browser's store. A real deployment adds server-side validation, rate limits and provider credentials (kept out of the client).</p>`;
+        center = h`<div class="glass card"><div class="form-host"></div><div class="row form-actions"></div></div><p class="small muted">For a live launch, configure secure mail delivery, account protection and payment services before enabling them.</p>`;
         const root = PG.node(h`<div class="stack">${UI.pageHead({ title: 'Admin dashboard', sub: 'Users, verification, moderation, transactions, AI configuration, categories & wallpapers, public sources, security logs, tickets and platform settings.', icon: 'shield-check' })}${tabs}<div data-center-slot></div></div>`);
         root.querySelector('[data-center-slot]').innerHTML = PG.str(center);
         const host = root.querySelector('.form-host');
